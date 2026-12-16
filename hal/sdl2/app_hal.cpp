@@ -250,7 +250,6 @@ void simonTone(int type, int pitch){}
 
 void setupWeather()
 {
-    // lv_obj_set_style_bg_image_src(ui_weatherScreen, &ui_img_753022056, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_remove_flag(ui_weatherPanel, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_forecastList, LV_OBJ_FLAG_HIDDEN);

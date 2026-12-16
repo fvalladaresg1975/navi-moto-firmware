@@ -4,7 +4,7 @@
 
 > **In English:** Firmware for Navi Moto, a free, open source **motorcycle navigation display** built on the round **Waveshare ESP32-S3 Touch AMOLED 1.75 / 1.75C** boards (466×466, LVGL, PlatformIO). It draws the route and nearby streets, turn arrows, speed and speed limit, plus watch faces, calls, notifications, music, weather, crash detection and firmware updates over WiFi. It needs the [Navi Moto Android app](https://github.com/fvalladaresg1975/navi-moto), connected over Bluetooth LE. The interface is in Spanish for now.
 
-Firmware de **Navi Moto**: una pantalla redonda **Waveshare ESP32-S3 Touch AMOLED 1.75** (466×466) montada en el manillar como **navegador para moto**, al estilo Beeline / BaRing. Funciona junto a la app Android **[navi-moto](https://github.com/fvalladaresg1975/navi-moto)**, que calcula las rutas y le envía todo por Bluetooth LE.
+Firmware de **Navi Moto**: una pantalla redonda **Waveshare ESP32-S3 Touch AMOLED 1.75** (466×466) montada en el manillar como **navegador para moto**. Funciona junto a la app Android **[navi-moto](https://github.com/fvalladaresg1975/navi-moto)**, que calcula las rutas y le envía todo por Bluetooth LE.
 
 **¿Cómo se usa?** Mira el [manual de uso](MANUAL.md): primera conexión, modo ruta, modo Google Maps, modo CoMaps y gestos de la placa.
 
@@ -82,4 +82,4 @@ La batería del teléfono usa el comando propio de la librería (`0x91`).
 
 ## Créditos y licencia
 
-Basado en [esp32-c3-mini](https://github.com/fbiego/esp32-c3-mini) de Felix Biego. Licencia MIT — ver [LICENSE](LICENSE). Datos de mapas © colaboradores de OpenStreetMap (ODbL). Tipografía de las esferas: Montserrat (SIL Open Font License).
+Basado en [esp32-c3-mini](https://github.com/fbiego/esp32-c3-mini) de Felix Biego. Licencia MIT — ver [LICENSE](LICENSE). Datos de mapas © colaboradores de OpenStreetMap (ODbL). Tipografía de las esferas: Montserrat (SIL Open Font License). Las licencias de todas las librerías del `.bin` están en [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

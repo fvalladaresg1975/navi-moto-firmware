@@ -1800,7 +1800,7 @@ long tripDistanceM = 0;
 bool tripIsTest = false; // the app's route demo, never stored (0xCD)
 
 /* ---------------------------------------------------------------------------
-   Turn-approach ring (the Beeline-style arc around the navigation screen).
+   Turn-approach ring (the arc around the navigation screen).
 
    Maps only ever sends the distance REMAINING to the next turn (nav.title, "180 m"),
    never the length of the leg, so the leg length has to be inferred: it is the distance
@@ -2478,14 +2478,6 @@ void rebuildWeatherLists()
 
 void onLoadHome(lv_event_t *e)
 {
-  // if (isDay())
-  // {
-  //   lv_obj_set_style_bg_image_src( ui_clockScreen, &ui_img_857483832, LV_PART_MAIN | LV_STATE_DEFAULT);
-  // }
-  // else
-  // {
-  //   lv_obj_set_style_bg_image_src( ui_clockScreen, &ui_img_753022056, LV_PART_MAIN | LV_STATE_DEFAULT);
-  // }
 }
 
 void onBrightnessChange(lv_event_t *e)

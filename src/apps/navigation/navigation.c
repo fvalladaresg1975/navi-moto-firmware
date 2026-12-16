@@ -59,7 +59,7 @@ static lv_obj_t *ui_navRing;
 /* ---- Route mode (0xC5) -------------------------------------------------------------
    The phone sends the road ahead as a rider-relative polyline already in watch pixels;
    this file only offsets it by where the rider is drawn and strokes it. While frames
-   arrive, the screen switches to a Beeline-style layout: road in the upper ~60%, rider
+   arrive, the screen switches to the route layout: road in the upper ~60%, rider
    chevron, turn arrow + distance side by side underneath. navRouteMode(false) puts every
    moved widget back exactly where ui_navScreen_screen_init placed it - the positions
    are shared through these macros so the two can never drift apart. */
@@ -71,14 +71,14 @@ static lv_obj_t *ui_navRing;
 #define NAV_DIST_X 0
 #define NAV_DIST_Y UI_SCALE_PX(106)
 #define ROUTE_RIDER_X (NAV_PANEL_W / 2)
-/* Rider marker at ~65% height, as on BaRing: road ahead fills the top, the stats band
+/* Rider marker at ~65% height: road ahead fills the top, the stats band
    sits under a separator below it. */
 #define ROUTE_RIDER_Y ((NAV_PANEL_W * 65) / 100)
 #define ROUTE_MAX_POINTS 32
 #define ROUTE_LINE_W 14
 
-/* Route-mode layout on the 466 px panel, measured off BaRing's own screen (scaled from
-   its ~330 px dial): turn box top-left, speed left, limit sign right, separator, then
+/* Route-mode layout on the 466 px panel (proportions scaled from
+   a ~330 px dial): turn box top-left, speed left, limit sign right, separator, then
    remaining distance. Absolute panel coordinates. */
 #define RB_X 79
 #define RB_Y 78
@@ -91,7 +91,7 @@ static lv_obj_t *ui_navRing;
 
 /* Speed readout and limit sign are shared by both layouts, at different places
    (offsets from the panel centre):
-   - route mode: either side of the rider marker, BaRing-style;
+   - route mode: either side of the rider marker;
    - Google Maps mode: either side of the turn arrow at the top, the free band there. */
 #define SPD_ROUTE_X (-135)
 #define SPD_ROUTE_Y 49
@@ -243,7 +243,7 @@ static void streets_draw_cb(lv_event_t *e)
     }
 }
 
-/* Over-speed warning, BaRing-style: a red glow around the whole dial plus the speed in
+/* Over-speed warning: a red glow around the whole dial plus the speed in
    red. The glow is concentric red rings - an opaque band at the rim, then thin rings
    fading inward - plain borders, no blur or gradient work for the CPU. Started with three
    rings; on the panel they read as separate stripes, so it is now 1 + 7 thin steps. Hysteresis because GPS speed wobbles ~2 km/h: on
@@ -271,7 +271,7 @@ static void setOverspeed(bool on)
     else if (!lv_obj_has_flag(ui_navIconCanvas, LV_OBJ_FLAG_HIDDEN)) lv_obj_remove_flag(ui_navRing, LV_OBJ_FLAG_HIDDEN);
 }
 
-/* "170 m" -> "170" + "m", so the unit can be drawn smaller, BaRing-style. */
+/* "170 m" -> "170" + "m", so the unit can be drawn smaller. */
 static void setSplit(lv_obj_t *num, lv_obj_t *unit, const char *text)
 {
     const char *sp = strrchr(text, ' ');
@@ -472,7 +472,7 @@ void ui_navScreen_screen_init()
     // overlapped on hardware because of it. Zero it so the bands below mean what they say.
     lv_obj_set_style_pad_all(ui_navPanel, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    // Layout, top to bottom on the 466px circle (Beeline-style glanceable hierarchy):
+    // Layout, top to bottom on the 466px circle (readable at a glance):
     //   ring        edge        empties as the next turn approaches
     //   arrow       70..166     the turn icon, the hero
     //   distance    ~194..254   distance to the turn, the big number
@@ -528,7 +528,7 @@ void ui_navScreen_screen_init()
     lv_obj_add_flag(ui_navRouteLine, LV_OBJ_FLAG_HIDDEN);
 
     // Over-speed glow. Created after the road (draws over it at the rim) and before the
-    // turn box (the box sits over the glow, as on BaRing).
+    // turn box (the box sits over the glow).
     // ~30 px in total (was 57 - the user found it too thick). It no longer has to cover
     // the amber turn ring: setOverspeed() hides the ring while the warning is on.
     static const lv_opa_t glowOpa[ROUTE_GLOW_RINGS] = {255, 170, 115, 75, 45, 22};
@@ -552,7 +552,7 @@ void ui_navScreen_screen_init()
         ui_routeGlow[i] = g;
     }
 
-    // Rider: BaRing's blue navigation arrow (assets/ui_img_nav_rider.c, generated),
+    // Rider: a blue navigation arrow (assets/ui_img_nav_rider.c, generated),
     // centred on the anchor the phone's points are relative to.
     ui_navRider = lv_image_create(ui_navPanel);
     lv_image_set_src(ui_navRider, &ui_img_nav_rider);
@@ -591,7 +591,7 @@ void ui_navScreen_screen_init()
     lv_obj_set_style_transform_scale_y(ui_routeSpeed, 448, LV_PART_MAIN | LV_STATE_DEFAULT);
     // Opaque black backdrop: the road line can pass right behind the number (it did on
     // the first over-speed test, crossing the red "58"); this cuts it out so the speed
-    // always reads clean, as BaRing does. Scales with the label's transform.
+    // always reads clean. Scales with the label's transform.
     lv_obj_set_style_bg_color(ui_routeSpeed, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_routeSpeed, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_radius(ui_routeSpeed, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -886,7 +886,7 @@ void navRouteMode(bool on)
     routeMode = on;
     lv_obj_t *routeOnly[] = {ui_navStreets, ui_navRouteLine, ui_navRider, ui_routeBox, ui_routeSep,
                              ui_routeRemainLabel, ui_routeRemainRow};
-    // The amber turn ring is shared by both layouts (user's choice: ring + BaRing glow).
+    // The amber turn ring is shared by both layouts (user's choice: ring + red glow).
     lv_obj_t *normalOnly[] = {ui_navDirection, ui_navText, ui_navDistance};
     hideAll(routeOnly, sizeof(routeOnly) / sizeof(routeOnly[0]), !on);
     hideAll(normalOnly, sizeof(normalOnly) / sizeof(normalOnly[0]), on);

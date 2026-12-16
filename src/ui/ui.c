@@ -334,9 +334,10 @@ const lv_image_dsc_t *qrIcons[] = {
     &ui_img_penguin_png,
     &ui_img_twitter_x_png,
     &ui_img_whatsapp_png,
-    &ui_img_wechat_pay_png, // wechat pay
-    &ui_img_alipay_png,     // alipay
-    &ui_img_paypal_png,     // paypal
+    // Payment services: the QR screens are retired, their logos were removed.
+    &ui_img_navimoto_app_32,
+    &ui_img_navimoto_app_32,
+    &ui_img_navimoto_app_32,
 };
 
 const lv_image_dsc_t *weatherIcons[] = {
@@ -2482,7 +2483,6 @@ void ui_clockScreen_screen_init(void)
       lv_obj_set_style_bg_color(ui_clockScreen, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_bg_opa(ui_clockScreen, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_radius(ui_clockScreen, 120, LV_PART_MAIN | LV_STATE_DEFAULT);
-      // lv_obj_set_style_bg_image_src(ui_clockScreen, &ui_img_753022056, LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_outline_color(ui_clockScreen, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_outline_opa(ui_clockScreen, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_outline_width(ui_clockScreen, 55, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -2627,7 +2627,6 @@ void ui_weatherScreen_screen_init(void)
       // lv_obj_set_style_radius(ui_weatherScreen, 120, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_bg_color(ui_weatherScreen, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_bg_opa(ui_weatherScreen, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-      // lv_obj_set_style_bg_image_src(ui_weatherScreen, &ui_img_857483832, LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_bg_img_opa(ui_weatherScreen, 150, LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_outline_color(ui_weatherScreen, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
       // lv_obj_set_style_outline_opa(ui_weatherScreen, 255, LV_PART_MAIN | LV_STATE_DEFAULT);

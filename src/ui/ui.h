@@ -310,10 +310,8 @@ extern "C"
     void timerEnded(int x);
     void simonTone(int type, int pitch);
 
-    // LV_IMG_DECLARE(ui_img_753022056);      // assets\night-sky.png
     LV_IMG_DECLARE(ui_img_602195540);  // assets\dy-6.png
     LV_IMG_DECLARE(ui_img_wechat_png); // assets\wechat.png
-    // LV_IMG_DECLARE(ui_img_857483832);      // assets\day-sky.png
     LV_IMG_DECLARE(ui_img_602206286);      // assets\dy-0.png
     LV_IMG_DECLARE(ui_img_navimoto_app_32); // assets/ui_img_navimoto_app_32.c (generated)
     LV_IMG_DECLARE(ui_img_navimoto_app_64); // the same Navi Moto badge, 64 px
@@ -333,7 +331,6 @@ extern "C"
     LV_IMG_DECLARE(ui_img_pause_png);      // assets\pause.png
     LV_IMG_DECLARE(ui_img_1592976543);     // assets\left-arrow.png
     LV_IMG_DECLARE(ui_img_2138854088);     // assets\right-arrow.png
-    LV_IMG_DECLARE(ui_img_bt_png);         // assets\bt.png
     LV_IMG_DECLARE(ui_img_search_png);     // assets\search.png
     LV_IMG_DECLARE(ui_img_camera_png);     // assets\camera.png
     LV_IMG_DECLARE(ui_img_602205261);      // assets\dy-1.png
@@ -343,15 +340,11 @@ extern "C"
     LV_IMG_DECLARE(ui_img_602202963);      // assets\dy-7.png
     LV_IMG_DECLARE(ui_img_dy4_png);        // assets\dy4.png
     LV_IMG_DECLARE(ui_img_facebook_png);   // assets\facebook.png
-    // LV_IMG_DECLARE( ui_img_forest_png);   // assets\forest.png
     LV_IMG_DECLARE(ui_img_instagram_png); // assets\instagram.png
     LV_IMG_DECLARE(ui_img_kakao_png);     // assets\kakao.png
-    // LV_IMG_DECLARE( ui_img_lake_png);   // assets\lake.png
     LV_IMG_DECLARE(ui_img_line_png);      // assets\line.png
     LV_IMG_DECLARE(ui_img_mail_png);      // assets\mail.png
     LV_IMG_DECLARE(ui_img_messenger_png); // assets\messenger.png
-    // LV_IMG_DECLARE( ui_img_mountain_png);   // assets\mountain.png
-    LV_IMG_DECLARE(ui_img_notify_png);        // assets\notify.png
     LV_IMG_DECLARE(ui_img_229834011);         // assets\nt-0.png
     LV_IMG_DECLARE(ui_img_229835036);         // assets\nt-1.png
     LV_IMG_DECLARE(ui_img_229827613);         // assets\nt-2.png
@@ -361,25 +354,14 @@ extern "C"
     LV_IMG_DECLARE(ui_img_229831961);         // assets\nt-6.png
     LV_IMG_DECLARE(ui_img_229832986);         // assets\nt-7.png
     LV_IMG_DECLARE(ui_img_penguin_png);       // assets\penguin.png
-    LV_IMG_DECLARE(ui_img_qr_png);            // assets\qr.png
-    LV_IMG_DECLARE(ui_img_setting_png);       // assets\setting.png
     LV_IMG_DECLARE(ui_img_skype_png);         // assets\skype.png
     LV_IMG_DECLARE(ui_img_sms_png);           // assets\sms.png
-    LV_IMG_DECLARE(ui_img_stars_png);         // assets\stars.png
     LV_IMG_DECLARE(ui_img_telegram_png);      // assets\telegram.png
-    LV_IMG_DECLARE(ui_img_twitter_png);       // assets\twitter.png
     LV_IMG_DECLARE(ui_img_viber_png);         // assets\viber.png
     LV_IMG_DECLARE(ui_img_vkontakte_png);     // assets\vkontakte.png
     LV_IMG_DECLARE(ui_img_weibo_png);         // assets\weibo.png
     LV_IMG_DECLARE(ui_img_whatsapp_png);      // assets\whatsapp.png
-    LV_IMG_DECLARE(ui_img_play_pause_g_png);  // assets\play_pause_g.png
-    LV_IMG_DECLARE(ui_img_previous_g_png);    // assets\previous_g.png
-    LV_IMG_DECLARE(ui_img_next_g_png);        // assets\next_g.png
     LV_IMG_DECLARE(ui_img_bluetooth_g_png);   // assets\bluetooth_g.png
-    LV_IMG_DECLARE(ui_img_search_g_png);      // assets\search_g.png
-    LV_IMG_DECLARE(ui_img_volupe_up_g_png);   // assets\volupe_up_g.png
-    LV_IMG_DECLARE(ui_img_volume_down_g_png); // assets\volume_down_g.png
-    LV_IMG_DECLARE(ui_img_qr_icon_png);       // assets\qr_icon.png
     LV_IMG_DECLARE(ui_img_twitter_x_png);     // assets\twitter_x.png
 
     LV_IMG_DECLARE(ui_img_battery_plugged_png); // assets\battery_plugged.png
@@ -391,8 +373,6 @@ extern "C"
     LV_IMG_DECLARE(ui_img_vol_up_png);          // assets\vol_up.png
     LV_IMG_DECLARE(ui_img_vol_down_png);        // assets\vol_down.png
     LV_IMG_DECLARE(ui_img_pay_png);             // assets\pay.png
-    LV_IMG_DECLARE(ui_img_web_png);             // assets\web.png
-    LV_IMG_DECLARE(ui_img_lvgl_logo_png);       // assets\lvgl_logo.png
     LV_IMG_DECLARE(ui_img_lvgl_logo_black_png); // assets/lvgl_logo_black.png
     LV_IMG_DECLARE(ui_img_lvgl_logo_red_png);   // assets/lvgl_logo_red.png
     LV_IMG_DECLARE(ui_img_lvgl_logo_green_png); // assets/lvgl_logo_green.png
@@ -409,9 +389,6 @@ extern "C"
     LV_IMG_DECLARE(ui_img_up_arrow_png);   // assets/up_arrow.png
     LV_IMG_DECLARE(ui_img_screen_rotate_png);   // assets/screen_rotate.png
 
-    LV_IMG_DECLARE(ui_img_wechat_pay_png);
-    LV_IMG_DECLARE(ui_img_alipay_png);
-    LV_IMG_DECLARE(ui_img_paypal_png);
 
     LV_IMG_DECLARE(digital_preview);
     LV_IMG_DECLARE(ui_img_alert_icon_png);
