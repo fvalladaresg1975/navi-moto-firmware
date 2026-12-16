@@ -1,5 +1,9 @@
 # Navi Moto — firmware
 
+**[Página del proyecto](https://fvalladaresg1975.github.io/navi-moto/)** · **[Project page in English](https://fvalladaresg1975.github.io/navi-moto/en/)**
+
+> **In English:** Firmware for Navi Moto, a free, open source **motorcycle navigation display** built on the round **Waveshare ESP32-S3 Touch AMOLED 1.75 / 1.75C** boards (466×466, LVGL, PlatformIO). It draws the route and nearby streets, turn arrows, speed and speed limit, plus watch faces, calls, notifications, music, weather, crash detection and firmware updates over WiFi. It needs the [Navi Moto Android app](https://github.com/fvalladaresg1975/navi-moto), connected over Bluetooth LE. The interface is in Spanish for now.
+
 Firmware de **Navi Moto**: una pantalla redonda **Waveshare ESP32-S3 Touch AMOLED 1.75** (466×466) montada en el manillar como **navegador para moto**, al estilo Beeline / BaRing. Funciona junto a la app Android **[navi-moto](https://github.com/fvalladaresg1975/navi-moto)**, que calcula las rutas y le envía todo por Bluetooth LE.
 
 **¿Cómo se usa?** Mira el [manual de uso](MANUAL.md): primera conexión, modo ruta, modo Google Maps, modo CoMaps y gestos de la placa.
