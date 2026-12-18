@@ -48,6 +48,7 @@
 #include "ui/ui.h"
 #include "common/navi_face.h"
 #include "displays/pins.h"
+#include "common/navi_lang.h"
 
 extern ChronosESP32 watch;
 void screen_on(long extra);
@@ -297,10 +298,10 @@ static void startCountdown(bool test)
   state = CR_COUNTDOWN;
   crashCancelPending = false;
   panelOpen();
-  lv_label_set_text(titleLabel, test ? "Prueba de caída" : "¿Estás bien?");
-  lv_label_set_text(textLabel, test ? "Así se ve si la placa detecta una caída"
-                                    : "Posible caída detectada");
-  panelButton("Estoy bien", 0x1E8E3E);
+  lv_label_set_text(titleLabel, test ? TR("Prueba de caída", "Crash test") : TR("¿Estás bien?", "Are you OK?"));
+  lv_label_set_text(textLabel, test ? TR("Así se ve si la placa detecta una caída", "This is what a detected crash looks like")
+                                    : TR("Posible caída detectada", "Possible crash detected"));
+  panelButton(TR("Estoy bien", "I'm OK"), 0x1E8E3E);
   screen_on(0);
   tell(test ? CRASH_TELL_TEST_COUNTDOWN : CRASH_TELL_COUNTDOWN);
   Serial.printf("[CRASH] countdown started%s\n", test ? " (test)" : "");
@@ -314,9 +315,9 @@ static void startSos(void)
   sosAnswered = false;
   offlineShown = false;
   crashResult = -1;
-  lv_label_set_text(titleLabel, isTest ? "Prueba de caída" : "Pidiendo ayuda");
-  panelMessage("Enviando tu ubicación a tus contactos de emergencia...");
-  panelButton("Cerrar", 0x444444);
+  lv_label_set_text(titleLabel, isTest ? TR("Prueba de caída", "Crash test") : TR("Pidiendo ayuda", "Asking for help"));
+  panelMessage(TR("Enviando tu ubicación a tus contactos de emergencia...", "Sending your location to your emergency contacts..."));
+  panelButton(TR("Cerrar", "Close"), 0x444444);
 }
 
 static void onButton(lv_event_t *e)
@@ -496,7 +497,7 @@ void crashLoop(void)
       offlineShown = false;
       tell(isTest ? CRASH_TELL_TEST_SOS : CRASH_TELL_SOS);
       Serial.println("[CRASH] SOS asked to the phone");
-      panelMessage("Enviando tu ubicación a tus contactos de emergencia...");
+      panelMessage(TR("Enviando tu ubicación a tus contactos de emergencia...", "Sending your location to your emergency contacts..."));
     }
     if (!connected && wasConnected && sosSent && !sosAnswered)
     {
@@ -505,7 +506,7 @@ void crashLoop(void)
     if (!connected && !sosSent && !sosAnswered && !offlineShown && now - sosAt > 3000)
     {
       offlineShown = true;
-      panelMessage("Sin conexión con el celular.\nSe enviará el aviso apenas vuelva.");
+      panelMessage(TR("Sin conexión con el celular.\nSe enviará el aviso apenas vuelva.", "No connection to the phone.\nThe alert will be sent as soon as it's back."));
     }
     int r = crashResult;
     if (r >= 0 && !sosAnswered)
@@ -514,21 +515,21 @@ void crashLoop(void)
       crashResult = -1;
       char buf[96];
       if (r > 0)
-        snprintf(buf, sizeof(buf), "Aviso enviado a %d contacto%s.", r, r == 1 ? "" : "s");
+        snprintf(buf, sizeof(buf), TR("Aviso enviado a %d contacto%s.", "Alert sent to %d contact%s."), r, r == 1 ? "" : "s");
       else
-        snprintf(buf, sizeof(buf), "El celular no pudo enviar el SMS.");
+        snprintf(buf, sizeof(buf), TR("El celular no pudo enviar el SMS.", "The phone couldn't send the SMS."));
       panelMessage(buf);
       Serial.printf("[CRASH] phone answered: %d sent\n", r);
     }
     if (sosSent && !sosAnswered && now - sosSentAt > CRASH_ANSWER_MS)
     {
       sosAnswered = true;
-      panelMessage("El celular no confirmó el envío.");
+      panelMessage(TR("El celular no confirmó el envío.", "The phone didn't confirm it was sent."));
     }
     if (!sosAnswered && !sosSent && now - sosAt > CRASH_SOS_KEEP_MS)
     {
       sosAnswered = true;
-      panelMessage("No se pudo avisar: el celular no volvió a conectarse.");
+      panelMessage(TR("No se pudo avisar: el celular no volvió a conectarse.", "Couldn't send the alert: the phone didn't reconnect."));
     }
     screen_on(0);
   }

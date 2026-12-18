@@ -6,6 +6,7 @@
 */
 
 #include "qmi8658c.h"
+#include "../../common/navi_lang.h"
 
 #ifdef ENABLE_APP_QMI8658C
 
@@ -165,7 +166,7 @@ void ui_imuScreen_screen_init()
     lv_obj_set_width(ui_accTitle, LV_SIZE_CONTENT);  /// 1
     lv_obj_set_height(ui_accTitle, LV_SIZE_CONTENT); /// 1
     lv_obj_set_align(ui_accTitle, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_accTitle, "Acelerómetro crudo");
+    lv_label_set_text(ui_accTitle, TR("Acelerómetro crudo", "Raw accelerometer"));
 
     ui_accXText = lv_label_create(ui_imuPanel);
     lv_obj_set_width(ui_accXText, 200);
@@ -207,7 +208,7 @@ void ui_imuScreen_screen_init()
     lv_obj_set_width(ui_gyroTitle, LV_SIZE_CONTENT);  /// 1
     lv_obj_set_height(ui_gyroTitle, LV_SIZE_CONTENT); /// 1
     lv_obj_set_align(ui_gyroTitle, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_gyroTitle, "Giroscopio crudo");
+    lv_label_set_text(ui_gyroTitle, TR("Giroscopio crudo", "Raw gyroscope"));
 
     ui_gyroXText = lv_label_create(ui_imuPanel);
     lv_obj_set_width(ui_gyroXText, 200);
@@ -300,7 +301,7 @@ void ui_imu_set_info(bool status, uint8_t id, uint8_t rev)
     }
     else
     {
-        lv_label_set_text(ui_imuInfo, "Error al iniciar el IMU");
+        lv_label_set_text(ui_imuInfo, TR("Error al iniciar el IMU", "IMU failed to start"));
         lv_obj_add_flag(ui_imuPanel, LV_OBJ_FLAG_HIDDEN);
     }
 

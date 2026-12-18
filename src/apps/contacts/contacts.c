@@ -11,6 +11,7 @@
    screen, so on the 466x466 panel everything rendered at roughly half size. ui.c pulls
    the same header in the same way. */
 #include "../../hal/esp32/displays/pins.h"
+#include "../../common/navi_lang.h"
 
 /* Fonts don't scale with UI_SCALE_PX, so bump them a step on large panels. Capped at 20:
    14/16/18/20 come from src/fonts_es with the accented Latin-1 range, while LVGL's
@@ -154,7 +155,7 @@ void setNoContacts()
     lv_obj_set_height(info, LV_SIZE_CONTENT); /// 1
     lv_label_set_long_mode(info, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_font(info, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_label_set_text(info, "No hay contactos disponibles. Agrega contactos desde la app Navi Moto y sincronízalos");
+    lv_label_set_text(info, TR("No hay contactos disponibles. Agrega contactos desde la app Navi Moto y sincronízalos", "No contacts. Add contacts in the Navi Moto app and sync them"));
 #endif
 }
 

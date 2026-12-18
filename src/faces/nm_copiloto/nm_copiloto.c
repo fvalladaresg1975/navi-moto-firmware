@@ -58,9 +58,11 @@ void update_check_nm_copiloto(lv_obj_t *root, int second, int minute, int hour, 
     nf_arc_battery(arcPhone, d.phonePct, d.phoneCharging);
 
     if (d.weatherKnown)
-        snprintf(buf, sizeof(buf), d.connected ? LV_SYMBOL_BLUETOOTH " Conectado   %d°" : "Sin conexión   %d°", d.temp);
+        snprintf(buf, sizeof(buf), d.connected ? TR(LV_SYMBOL_BLUETOOTH " Conectado   %d°", LV_SYMBOL_BLUETOOTH " Connected   %d°")
+                                              : TR("Sin conexión   %d°", "No connection   %d°"), d.temp);
     else
-        snprintf(buf, sizeof(buf), d.connected ? LV_SYMBOL_BLUETOOTH " Conectado" : "Sin conexión");
+        snprintf(buf, sizeof(buf), "%s", d.connected ? TR(LV_SYMBOL_BLUETOOTH " Conectado", LV_SYMBOL_BLUETOOTH " Connected")
+                                                    : TR("Sin conexión", "No connection"));
     nf_set_text(statusL, buf);
     nf_set_text_color(statusL, lv_color_hex(d.connected ? NF_GREEN : NF_GREY));
     if (d.weatherKnown)

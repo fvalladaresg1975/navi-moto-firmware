@@ -51,6 +51,7 @@
 #include "ui/custom_face.h"
 #include "common/api.h"
 #include "common/navi_face.h"
+#include "common/navi_lang.h"
 #include "common/ui_prescale.h"
 
 #include "main.h"
@@ -161,8 +162,13 @@ static const uint32_t screenHeight = SCREEN_HEIGHT;
 // implementation (not something this project can localize), so weekday/month names
 // shown on the clock face are looked up here instead, keyed off watch.getDayofWeek()
 // (0=Sun..6=Sat) and watch.getMonth() (0=Jan..11=Dec).
-static const char *ES_WEEKDAYS[7] = {"Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"};
+// Weekday names come from NF_WEEKDAYS (navi_lang.c, in the board language).
 static const char *ES_MONTHS_ABBR[12] = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"};
+static const char *EN_MONTHS_ABBR[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+/* 0xCE: language from the app, applied in hal_loop (NVS + restart, see navi_lang.h).
+   -1 = nothing pending. */
+static volatile int langPending = -1;
 
 const unsigned int lvBufferSize = screenWidth * 80;
 // LVGL requires draw buffers aligned to LV_DRAW_BUF_ALIGN (4, per lv_conf.h) - this was
@@ -1611,7 +1617,7 @@ void addFaceList(lv_obj_t *parent, Face face)
   }
   else
   {
-    lv_label_set_text(ui_faceItemName, face.name);
+    lv_label_set_text(ui_faceItemName, navi_tr_name(face.name));
   }
 
   lv_obj_set_style_text_font(ui_faceItemName, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1723,12 +1729,12 @@ void updateBatteryRuntimeLabel(bool onPower)
 #if ESPS3_2_06 || ESPS3_1_75
     full = full || !PMU.isCharging();
 #endif
-    lv_label_set_text(ui_batteryRuntimeLabel, full ? "Cargada" : "Cargando");
+    lv_label_set_text(ui_batteryRuntimeLabel, full ? TR("Cargada", "Charged") : TR("Cargando", "Charging"));
     return;
   }
   if (chargeRefEpoch == 0)
   {
-    lv_label_set_text(ui_batteryRuntimeLabel, "Sin datos de carga");
+    lv_label_set_text(ui_batteryRuntimeLabel, TR("Sin datos de carga", "No charge data"));
     return;
   }
   uint32_t now = (uint32_t)watch.getEpoch();
@@ -1736,7 +1742,7 @@ void updateBatteryRuntimeLabel(bool onPower)
   {
     /* Clock moved backwards - typically the phone corrected a drifting RTC. Rather than
        print a negative or absurd duration, drop the stale reference and start over. */
-    lv_label_set_text(ui_batteryRuntimeLabel, "Sin datos de carga");
+    lv_label_set_text(ui_batteryRuntimeLabel, TR("Sin datos de carga", "No charge data"));
     return;
   }
   uint32_t secs = now - chargeRefEpoch;
@@ -1747,7 +1753,7 @@ void updateBatteryRuntimeLabel(bool onPower)
   }
   /* ASCII-only on purpose: the Spanish fonts cover Latin-1, so an arrow like -> would
      render as a blank box. */
-  lv_label_set_text_fmt(ui_batteryRuntimeLabel, "Desde carga: %luh %02lum  -%d%%",
+  lv_label_set_text_fmt(ui_batteryRuntimeLabel, TR("Desde carga: %luh %02lum  -%d%%", "Since charge: %luh %02lum  -%d%%"),
                         (unsigned long)(secs / 3600UL),
                         (unsigned long)((secs % 3600UL) / 60UL),
                         used);
@@ -2020,7 +2026,7 @@ void applyConnectionState(bool state)
   {
     lv_obj_add_state(ui_btStateButton, LV_STATE_CHECKED);
   }
-  lv_label_set_text_fmt(ui_appConnectionText, "Estado\n%s", state ? "Conectado" : "Desconectado");
+  lv_label_set_text_fmt(ui_appConnectionText, TR("Estado\n%s", "Status\n%s"), state ? TR("Conectado", "Connected") : TR("Desconectado", "Disconnected"));
 }
 
 void ringerCallback(String caller, bool state)
@@ -2045,7 +2051,7 @@ void applyRingerState(String caller, bool state)
     Serial.println(caller);
     /* Restore the two-button "incoming" layout - dial_contact() may have left the screen
        configured for an outgoing call (answer button hidden, hang-up centred). */
-    lv_label_set_text(ui_callLabel, "Llamada entrante");
+    lv_label_set_text(ui_callLabel, TR("Llamada entrante", "Incoming call"));
     if (ui_callAcceptButton)
     {
       lv_obj_remove_flag(ui_callAcceptButton, LV_OBJ_FLAG_HIDDEN);
@@ -2184,7 +2190,7 @@ void configCallback(Config config, uint32_t a, uint32_t b)
     Serial.print(a); // int code = watch.getAppCode();
     Serial.print(" Version: ");
     Serial.println(watch.getAppVersion());
-    lv_label_set_text_fmt(ui_appDetailsText, "App conectada\nv%s (%d)", watch.getAppVersion().c_str(), a);
+    lv_label_set_text_fmt(ui_appDetailsText, TR("App conectada\nv%s (%d)", "App connected\nv%s (%d)"), watch.getAppVersion().c_str(), a);
     break;
   case CF_QR:
     if (a == 1)
@@ -2339,7 +2345,7 @@ void onClearNotifications(lv_event_t *e)
   lv_obj_clean(ui_messageList);
   // The message view shown now still held the last opened notification, so clearing
   // looked like it had done nothing (user: "no puedo limpiarlos"). Show the empty state.
-  lv_label_set_text(ui_messageTime, "Sin notificaciones");
+  lv_label_set_text(ui_messageTime, TR("Sin notificaciones", "No notifications"));
   lv_label_set_text(ui_messageContent, "");
   lv_image_set_src(ui_messageIcon, &UI_IMG_NAVIMOTO_APP);
   lv_obj_add_flag(ui_messageList, LV_OBJ_FLAG_HIDDEN);
@@ -2390,7 +2396,7 @@ void dial_contact(int index)
      to answer. The red button already maps to endCall() on the phone, which Android uses
      both to reject a ringing call and to end an active one, so it needs no new command. */
   Contact cn = watch.getContact(index);
-  lv_label_set_text(ui_callLabel, "Llamando");
+  lv_label_set_text(ui_callLabel, TR("Llamando", "Calling"));
   lv_label_set_text(ui_callName, cn.name.c_str());
   if (ui_callAcceptButton)
   {
@@ -2450,7 +2456,7 @@ void rebuildWeatherLists()
 
   if (watch.getWeatherCount() > 0)
   {
-    String updateTime = "Updated at\n" + watch.getWeatherTime();
+    String updateTime = TR("Actualizado\n", "Updated at\n") + watch.getWeatherTime();
     lv_label_set_text(ui_weatherCity, watch.getWeatherCity().c_str());
     lv_label_set_text(ui_weatherUpdateTime, updateTime.c_str());
     lv_label_set_text_fmt(ui_weatherCurrentTemp, "%d°C", watch.getWeatherAt(0).temp);
@@ -2840,6 +2846,13 @@ void dataCallback(uint8_t *data, int length)
      work, same rule as notifications/weather/contacts/calls. */
   otaOnPacket(data, length);   // 0xCB, navi_ota.cpp
   crashOnPacket(data, length); // 0xCC, navi_crash.cpp
+
+  /* 0xCE = language. sub 0x01: [0 Spanish, 1 English], sent by the app on every
+     connection (app 2.9+). Applied in hal_loop. */
+  if (length >= 7 && data[0] == 0xAB && data[4] == 0xCE && data[5] == 0x01)
+  {
+    langPending = data[6] ? 1 : 0;
+  }
 
   /* 0xCD = test navigation. sub 0x00: [test u8], 1 while the app's route demo runs. */
   if (length >= 7 && data[0] == 0xAB && data[4] == 0xCD && data[5] == 0x00)
@@ -3314,6 +3327,7 @@ void hal_setup()
   }
 
   prefs.begin("my-app");
+  navi_lang_set(prefs.getUChar("lang", 0)); // before any screen or face is built
   otaBoot(); // did a WiFi update just install, or fail and go back?
   memset((void *)extraRain, 255, sizeof(extraRain)); // chance of rain unknown until 0xC9
 
@@ -3517,8 +3531,8 @@ void hal_setup()
   watch.set24Hour(true);
   watch.setBattery(85);
 
-  String about = String(ui_info_text) + "\n" + chip + "\n" + watch.getAddress() +
-                 "\nFirmware " + otaBuildDate() + "\nPlaca " + otaBoardName();
+  String about = String(TR(ui_info_text, ui_info_text_en)) + "\n" + chip + "\n" + watch.getAddress() +
+                 "\nFirmware " + otaBuildDate() + TR("\nPlaca ", "\nBoard ") + otaBoardName();
   lv_label_set_text(ui_aboutText, about.c_str());
 
 #if LV_USE_QRCODE == 1
@@ -3526,7 +3540,7 @@ void hal_setup()
   address.toUpperCase();
   String qrCode = "{\"Name\":\"" + chip + "\", \"Mac\":\"" + address + "\"}";
   lv_qrcode_update(ui_connectImage, qrCode.c_str(), qrCode.length());
-  lv_label_set_text(ui_connectText, "Escanea para conectar");
+  lv_label_set_text(ui_connectText, TR("Escanea para conectar", "Scan to connect"));
 #endif
   // bool intro = prefs.getBool("intro", true);
 
@@ -3703,7 +3717,7 @@ void hal_setup()
       watchBatteryPercent = pct;
       watch.setBattery(pct, PMU.isCharging());
       lv_slider_set_value(ui_batterySlider, watchBatteryPercent, LV_ANIM_OFF);
-      lv_label_set_text_fmt(ui_batteryLabel, "Batería %d%%", watchBatteryPercent);
+      lv_label_set_text_fmt(ui_batteryLabel, TR("Batería %d%%", "Battery %d%%"), watchBatteryPercent);
     }
   }
 #endif
@@ -3716,7 +3730,7 @@ void hal_setup()
 
   lv_rand_set_seed(millis());
 
-  navigateInfo("Navegación · Desconectado", "Navi Moto", "Inicia la navegación en Google Maps");
+  navigateInfo(TR("Navegación · Desconectado", "Navigation · Disconnected"), "Navi Moto", TR("Inicia la navegación en Google Maps", "Start navigation in Google Maps"));
 
   watch.clearNotifications();
   notificationsUpdate = false;
@@ -3727,7 +3741,7 @@ void hal_setup()
   lv_obj_set_height(info, LV_SIZE_CONTENT); /// 1
   lv_label_set_long_mode(info, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_font(info, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_label_set_text(info, "No hay notificaciones disponibles. Conecta el navegador con la app Navi Moto en tu celular");
+  lv_label_set_text(info, TR("No hay notificaciones disponibles. Conecta el navegador con la app Navi Moto en tu celular", "No notifications. Connect the display to the Navi Moto app on your phone"));
 
   // Bottom centre, the most reachable spot on a round screen (the first version sat top
   // right of centre, up against the bezel - user: "muy arriba a la derecha"). Grown with
@@ -3831,6 +3845,25 @@ void hal_setup()
 
 void hal_loop()
 {
+  /* A new language from the app (0xCE). Most labels get their text when their screen is
+     built, so it is stored and the board restarts - only when it really changed (the app
+     sends it on every connection), and never in the middle of a navigation. */
+  if (langPending >= 0)
+  {
+    if (langPending == navi_lang)
+    {
+      langPending = -1;
+    }
+    else if (!navWasActive)
+    {
+      prefs.putUChar("lang", (uint8_t)langPending);
+      Serial.printf("[LANG] %s -> restart\n", langPending ? "en" : "es");
+      Serial.flush();
+      delay(300);
+      ESP.restart();
+    }
+  }
+
 #if ESPS3_2_06
   if (extremePowerSave && touchAsleep && bleAsleep && on_battery())
   {
@@ -4153,9 +4186,9 @@ void hal_loop()
     else if (ui_home == ui_clockScreen)
     {
       nf_set_text(ui_hourLabel, watch.getHourZ().c_str());
-      nf_set_text(ui_dayLabel, ES_WEEKDAYS[watch.getDayofWeek()]);
+      nf_set_text(ui_dayLabel, NF_WEEKDAYS[watch.getDayofWeek()]);
       nf_set_text(ui_minuteLabel, watch.getTime("%M").c_str());
-      String dateStr = watch.getTime("%d\n") + String(ES_MONTHS_ABBR[watch.getMonth()]);
+      String dateStr = watch.getTime("%d\n") + String((navi_lang ? EN_MONTHS_ABBR : ES_MONTHS_ABBR)[watch.getMonth()]);
       nf_set_text(ui_dateLabel, dateStr.c_str());
       nf_set_text(ui_amPmLabel, watch.getAmPmC(false).c_str());
     }
@@ -4188,10 +4221,10 @@ void hal_loop()
       trackTrip(nav);
       if (!nav.active)
       {
-        nav.directions = "Inicia la navegación en Google Maps";
+        nav.directions = TR("Inicia la navegación en Google Maps", "Start navigation in Google Maps");
         nav.title = "Navi Moto";
-        nav.duration = watch.isConnected() ? "Inactiva" : "Desconectado";
-        nav.eta = "Navegación";
+        nav.duration = watch.isConnected() ? TR("Inactiva", "Inactive") : TR("Desconectado", "Disconnected");
+        nav.eta = TR("Navegación", "Navigation");
         nav.distance = "";
         navIcCRC = 0xFFFFFFFF;
         turnLegStartM = -1;
@@ -4291,7 +4324,7 @@ void hal_loop()
 
     if (actScr == ui_appInfoScreen)
     {
-      lv_label_set_text_fmt(ui_appBatteryText, "Batería - %d%%", watch.getPhoneBattery());
+      lv_label_set_text_fmt(ui_appBatteryText, TR("Batería - %d%%", "Battery - %d%%"), watch.getPhoneBattery());
       lv_bar_set_value(ui_appBatteryLevel, watch.getPhoneBattery(), LV_ANIM_OFF);
       if (watch.isPhoneCharging())
       {
@@ -4324,7 +4357,7 @@ void hal_loop()
           watchBatteryPercent = pct;
           watch.setBattery(pct, PMU.isCharging());
           lv_slider_set_value(ui_batterySlider, watchBatteryPercent, LV_ANIM_OFF);
-          lv_label_set_text_fmt(ui_batteryLabel, "Batería %d%%", watchBatteryPercent);
+          lv_label_set_text_fmt(ui_batteryLabel, TR("Batería %d%%", "Battery %d%%"), watchBatteryPercent);
           trackBatteryRuntime(pct);
         }
       }

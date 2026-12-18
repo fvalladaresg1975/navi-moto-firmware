@@ -121,7 +121,7 @@ void init_face_nm_foto(void (*callback)(const char *, const lv_image_dsc_t *, lv
     /* No photo yet: say where to send one from (the time still shows, in the middle). */
     hintIcon = nf_label(face_nm_foto, &lv_font_montserrat_48, NF_GREY, 0, -150, LV_SYMBOL_IMAGE);
     hintText = nf_label(face_nm_foto, &lv_font_montserrat_20, NF_GREY, 0, 150,
-                        "Envía una foto desde la app:\nEsfera con foto");
+                        TR("Envía una foto desde la app:\nEsfera con foto", "Send a photo from the app:\nPhoto watch face"));
 
     band = lv_obj_create(face_nm_foto);
     lv_obj_remove_style_all(band);

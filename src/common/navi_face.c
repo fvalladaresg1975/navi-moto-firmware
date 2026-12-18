@@ -5,16 +5,9 @@
 #include "navi_face.h"
 #include <stdio.h>
 #include <string.h>
+#include "navi_lang.h"
 
-const char *NF_WEEKDAYS[7] = {"Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"};
-const char *NF_WEEKDAYS_ABBR[7] = {"DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"};
-const char *NF_MONTHS[12] = {"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                             "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"};
-const char *NF_MONTHS_ABBR[12] = {"ENE", "FEB", "MAR", "ABR", "MAY", "JUN",
-                                  "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"};
-const char *NF_WEEKDAYS_SHORT[7] = {"Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"};
-const char *NF_MONTHS_SHORT[12] = {"Ene", "Feb", "Mar", "Abr", "May", "Jun",
-                                   "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"};
+/* The day / month name tables are in navi_lang.c: they follow the board language. */
 
 lv_obj_t *nf_screen(void)
 {
@@ -379,5 +372,5 @@ void nf_format_km(char *buf, int len, long meters)
         return;
     }
     long dm = (meters + 50) / 100; // tenths of a km
-    snprintf(buf, len, "%ld,%ld km", dm / 10, dm % 10);
+    snprintf(buf, len, TR("%ld,%ld km", "%ld.%ld km"), dm / 10, dm % 10);
 }

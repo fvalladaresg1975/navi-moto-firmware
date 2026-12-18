@@ -9,6 +9,7 @@
 
 #include "trip.h"
 #include "../../hal/esp32/displays/pins.h"
+#include "../../common/navi_lang.h"
 
 #ifdef ENABLE_APP_TRIP
 
@@ -31,14 +32,14 @@ static void refresh_trip_values(void)
     if (seconds == 0 && meters == 0)
     {
         lv_label_set_text(ui_tripDistance, "--");
-        lv_label_set_text(ui_tripDuration, "Sin viajes aun");
+        lv_label_set_text(ui_tripDuration, TR("Sin viajes aun", "No trips yet"));
         lv_label_set_text(ui_tripSpeed, "");
         return;
     }
 
     if (meters >= 1000)
     {
-        lv_label_set_text_fmt(ui_tripDistance, "%ld,%ld km", meters / 1000, (meters % 1000) / 100);
+        lv_label_set_text_fmt(ui_tripDistance, TR("%ld,%ld km", "%ld.%ld km"), meters / 1000, (meters % 1000) / 100);
     }
     else
     {
@@ -61,7 +62,7 @@ static void refresh_trip_values(void)
     if (seconds > 0)
     {
         long kmh = (meters * 36L) / (long)(seconds * 10UL);
-        lv_label_set_text_fmt(ui_tripSpeed, "Promedio %ld km/h", kmh);
+        lv_label_set_text_fmt(ui_tripSpeed, TR("Promedio %ld km/h", "Average %ld km/h"), kmh);
     }
     else
     {
@@ -94,7 +95,7 @@ void ui_tripScreen_screen_init()
     lv_obj_t *title = lv_label_create(ui_tripScreen);
     lv_obj_set_align(title, LV_ALIGN_TOP_MID);
     lv_obj_set_y(title, UI_SCALE_PX(38));
-    lv_label_set_text(title, "Ultimo viaje");
+    lv_label_set_text(title, TR("Ultimo viaje", "Last trip"));
     lv_obj_set_style_text_font(title, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     /* Distance is the headline number, so it gets the big font. */
@@ -107,7 +108,7 @@ void ui_tripScreen_screen_init()
     ui_tripDuration = lv_label_create(ui_tripScreen);
     lv_obj_set_align(ui_tripDuration, LV_ALIGN_CENTER);
     lv_obj_set_y(ui_tripDuration, UI_SCALE_PX(6));
-    lv_label_set_text(ui_tripDuration, "Sin viajes aun");
+    lv_label_set_text(ui_tripDuration, TR("Sin viajes aun", "No trips yet"));
     lv_obj_set_style_text_font(ui_tripDuration, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_tripSpeed = lv_label_create(ui_tripScreen);
@@ -125,7 +126,7 @@ void ui_tripScreen_screen_init()
     lv_obj_set_y(ui_tripNote, UI_SCALE_PX(-40));
     lv_label_set_long_mode(ui_tripNote, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(ui_tripNote, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_label_set_text(ui_tripNote, "Estimado desde la navegacion");
+    lv_label_set_text(ui_tripNote, TR("Estimado desde la navegacion", "Estimated from navigation"));
     lv_obj_set_style_text_font(ui_tripNote, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_tripScreen, ui_event_tripScreen, LV_EVENT_ALL, NULL);

@@ -11,6 +11,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "navi_lang.h"
 
 /*********************
  *      DEFINES
@@ -60,7 +61,7 @@ void app_registry_iterate_unsorted(app_register_cb cb)
     while (current != NULL)
     {
         const app_info_t *info = current->info;
-        cb(info->name, info->icon, info->callback);
+        cb(navi_tr_name(info->name), info->icon, info->callback);
         current = current->next;
         app_count++;
     }
@@ -99,7 +100,7 @@ void app_registry_iterate(app_register_cb cb)
     /* Call callback in sorted order */
     for (int i = 0; i < count; i++)
     {
-        cb(array[i]->name, array[i]->icon, array[i]->callback);
+        cb(navi_tr_name(array[i]->name), array[i]->icon, array[i]->callback);
         app_count++;
     }
 
@@ -133,5 +134,5 @@ static int compare(const void *a, const void *b)
     {
         return aPinned ? -1 : 1;
     }
-    return strcmp(appA->name, appB->name);
+    return strcmp(navi_tr_name(appA->name), navi_tr_name(appB->name)); /* shown order */
 }

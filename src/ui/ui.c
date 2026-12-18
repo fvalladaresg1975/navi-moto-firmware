@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "../../hal/esp32/displays/pins.h"
+#include "../common/navi_lang.h"
 
 /* Navi Moto's own version (it was upstream's "6.3", which said nothing about this firmware).
    2.0 came with app 2.0 (WiFi update + crash detection); 2.1 (navigation screen fixes) and
@@ -31,7 +32,7 @@
    with crash detection off; the app's route demo is not stored as a trip) goes with
    app 2.2, which marks the demo (0xCD).
    support/build_firmware.py names the merged .bin after it. */
-#define UI_VERSION "2.7"
+#define UI_VERSION "2.8"
 
 /* Fonts don't scale with UI_SCALE_PX, so step the notification rows up on large panels -
    they were falling back to LV_FONT_DEFAULT (montserrat_14), which together with the
@@ -49,6 +50,7 @@
 /* "Mapas": the route mode's streets come from OpenStreetMap, whose licence (ODbL) asks
    for this credit. */
 const char *ui_info_text = "Navi Moto v" UI_VERSION "\nBase: fbiego (MIT)\nMapas: OpenStreetMap";
+const char *ui_info_text_en = "Navi Moto v" UI_VERSION "\nBase: fbiego (MIT)\nMaps: OpenStreetMap";
 
 ///////////////////// VARIABLES ////////////////////
 void pulseCall_Animation(lv_obj_t *TargetObject, int delay);
@@ -944,7 +946,7 @@ void ui_event_alert_states(lv_event_t *e)
             states |= 0x08;
       }
 
-      lv_label_set_text_fmt(ui_alertStateLabel, "Alertas\n---------------------\n%s", get_alert_state_text(states));
+      lv_label_set_text_fmt(ui_alertStateLabel, TR("Alertas\n---------------------\n%s", "Alerts\n---------------------\n%s"), get_alert_state_text(states));
 
       on_alert_state_change(states);
 }
@@ -1074,7 +1076,7 @@ void ui_event_batterySlider(lv_event_t *e)
       lv_obj_t *target = lv_event_get_target(e);
       if (event_code == LV_EVENT_VALUE_CHANGED)
       {
-            _ui_slider_set_text_value(ui_batteryLabel, target, "Battery ", "%");
+            _ui_slider_set_text_value(ui_batteryLabel, target, TR("Batería ", "Battery "), "%");
       }
       if (event_code == LV_EVENT_RELEASED)
       {
@@ -1571,7 +1573,7 @@ void ui_event_face_select(lv_event_t *e)
 
 void set_alert_states(int32_t states)
 {
-      lv_label_set_text_fmt(ui_alertStateLabel, "Alertas\n---------------------\n%s", get_alert_state_text(states));
+      lv_label_set_text_fmt(ui_alertStateLabel, TR("Alertas\n---------------------\n%s", "Alerts\n---------------------\n%s"), get_alert_state_text(states));
 
       _ui_state_modify(ui_popupalerts, LV_STATE_CHECKED, check_bit(states, 0x01) ? _UI_MODIFY_FLAG_ADD : _UI_MODIFY_FLAG_REMOVE);
       _ui_state_modify(ui_alertScreenOn, LV_STATE_CHECKED, check_bit(states, 0x02) ? _UI_MODIFY_FLAG_ADD : _UI_MODIFY_FLAG_REMOVE);
@@ -1943,7 +1945,7 @@ void addSelectItem(lv_obj_t *parent)
       lv_obj_set_y(ui_faceItemName, 0);
       lv_obj_set_align(ui_faceItemName, LV_ALIGN_LEFT_MID);
       lv_label_set_long_mode(ui_faceItemName, LV_LABEL_LONG_CLIP);
-      lv_label_set_text(ui_faceItemName, "Cambiar actual");
+      lv_label_set_text(ui_faceItemName, TR("Cambiar actual", "Change current"));
 
       lv_obj_set_style_text_font(ui_faceItemName, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -2020,7 +2022,7 @@ void addHourlyWeather(int hour, int icon, int temp, int humidity, int wind, int 
       lv_obj_set_width(ui_hourlyTime, UI_SCALE_PX(80));
       lv_obj_set_height(ui_hourlyTime, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_hourlyTime, LV_ALIGN_CENTER);
-      lv_label_set_text_fmt(ui_hourlyTime, info ? "Hora" : "%02d:00", hour);
+      lv_label_set_text_fmt(ui_hourlyTime, info ? TR("Hora", "Time") : "%02d:00", hour);
       lv_obj_set_style_text_align(ui_hourlyTime, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_hourlyTime, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_hourlyTime, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -2041,21 +2043,21 @@ void addHourlyWeather(int hour, int icon, int temp, int humidity, int wind, int 
       lv_obj_set_width(ui_hourlyTemp, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_hourlyTemp, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_hourlyTemp, LV_ALIGN_CENTER);
-      lv_label_set_text_fmt(ui_hourlyTemp, info ? "Temperatura" : "%d°C", temp);
+      lv_label_set_text_fmt(ui_hourlyTemp, info ? TR("Temperatura", "Temperature") : "%d°C", temp);
       lv_obj_set_style_text_font(ui_hourlyTemp, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_t *ui_hourlyHumidity = lv_label_create(ui_hourlyPanel);
       lv_obj_set_width(ui_hourlyHumidity, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_hourlyHumidity, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_hourlyHumidity, LV_ALIGN_CENTER);
-      lv_label_set_text_fmt(ui_hourlyHumidity, info ? "Humedad" : "%d%%", humidity);
+      lv_label_set_text_fmt(ui_hourlyHumidity, info ? TR("Humedad", "Humidity") : "%d%%", humidity);
       lv_obj_set_style_text_font(ui_hourlyHumidity, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_t *ui_hourlyWind = lv_label_create(ui_hourlyPanel);
       lv_obj_set_width(ui_hourlyWind, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_hourlyWind, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_hourlyWind, LV_ALIGN_CENTER);
-      lv_label_set_text_fmt(ui_hourlyWind, info ? "Viento" : "%d km/h", wind);
+      lv_label_set_text_fmt(ui_hourlyWind, info ? TR("Viento", "Wind") : "%d km/h", wind);
       lv_obj_set_style_text_font(ui_hourlyWind, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_t *ui_hourlyUV = lv_label_create(ui_hourlyPanel);
@@ -2399,7 +2401,7 @@ void addListBack(lv_event_cb_t event_cb)
       lv_obj_set_x(ui_driveBackLabel, UI_SCALE_PX(50));
       lv_obj_set_y(ui_driveBackLabel, 0);
       lv_obj_set_align(ui_driveBackLabel, LV_ALIGN_LEFT_MID);
-      lv_label_set_text(ui_driveBackLabel, "Atrás");
+      lv_label_set_text(ui_driveBackLabel, TR("Atrás", "Back"));
       lv_obj_set_style_text_font(ui_driveBackLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_add_event_cb(ui_driveBackPanel, event_cb, LV_EVENT_CLICKED, NULL);
@@ -2514,7 +2516,7 @@ void ui_clockScreen_screen_init(void)
       lv_obj_set_y(ui_dateLabel, UI_SCALE_PX(-22));
       lv_obj_set_align(ui_dateLabel, LV_ALIGN_CENTER);
       lv_label_set_long_mode(ui_dateLabel, LV_LABEL_LONG_CLIP);
-      lv_label_set_text(ui_dateLabel, "08\njulio");
+      lv_label_set_text(ui_dateLabel, TR("08\njulio", "08\nJul"));
       lv_obj_set_style_text_font(ui_dateLabel, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_weatherIcon = lv_image_create(ui_clockScreen);
@@ -2543,7 +2545,7 @@ void ui_clockScreen_screen_init(void)
       lv_obj_set_x(ui_dayLabel, 0);
       lv_obj_set_y(ui_dayLabel, UI_SCALE_PX(-79));
       lv_obj_set_align(ui_dayLabel, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_dayLabel, "Domingo");
+      lv_label_set_text(ui_dayLabel, TR("Domingo", "Sunday"));
       lv_obj_set_style_text_font(ui_dayLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_amPmLabel = lv_label_create(ui_clockScreen);
@@ -2613,7 +2615,7 @@ void ui_clockScreen_screen_init(void)
       lv_obj_set_y(ui_alertText, 0);
       lv_obj_set_align(ui_alertText, LV_ALIGN_LEFT_MID);
       lv_label_set_long_mode(ui_alertText, LV_LABEL_LONG_DOT);
-      lv_label_set_text(ui_alertText, "este es un ejemplo de notificación");
+      lv_label_set_text(ui_alertText, TR("este es un ejemplo de notificación", "this is a sample notification"));
       lv_obj_set_style_text_font(ui_alertText, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_add_event_cb(ui_alertPanel, ui_event_alertPanel, LV_EVENT_ALL, NULL);
@@ -2679,7 +2681,7 @@ void ui_weatherScreen_screen_init(void)
       lv_obj_set_x(ui_weatherUpdateTime, 0);
       lv_obj_set_y(ui_weatherUpdateTime, UI_SCALE_PX(97));
       lv_obj_set_align(ui_weatherUpdateTime, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_weatherUpdateTime, "no disponible\n--:--");
+      lv_label_set_text(ui_weatherUpdateTime, TR("no disponible\n--:--", "not available\n--:--"));
       lv_obj_set_style_text_align(ui_weatherUpdateTime, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_forecastList = lv_obj_create(ui_weatherScreen);
@@ -2703,7 +2705,7 @@ void ui_weatherScreen_screen_init(void)
       lv_obj_set_width(ui_forecastPlaceholder, UI_SCALE_PX(180));
       lv_obj_set_height(ui_forecastPlaceholder, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_forecastPlaceholder, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_forecastPlaceholder, "La información del clima aún no se ha sincronizado. Conecta el dispositivo a la app Navi Moto para obtener el clima. Asegúrate de habilitarlo en los ajustes de la app.");
+      lv_label_set_text(ui_forecastPlaceholder, TR("La información del clima aún no se ha sincronizado. Conecta el dispositivo a la app Navi Moto para obtener el clima. Asegúrate de habilitarlo en los ajustes de la app.", "The weather hasn't synced yet. Connect the display to the Navi Moto app to get the weather. Make sure it's enabled in the app settings."));
 
       ui_hourlyList = lv_obj_create(ui_weatherScreen);
       lv_obj_set_width(ui_hourlyList, lv_pct(100));
@@ -2727,7 +2729,7 @@ void ui_weatherScreen_screen_init(void)
       lv_obj_set_width(ui_hourlyPlaceholder, UI_SCALE_PX(180));
       lv_obj_set_height(ui_hourlyPlaceholder, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_hourlyPlaceholder, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_hourlyPlaceholder, "La información del clima aún no se ha sincronizado. Conecta el dispositivo a la app Navi Moto para obtener el clima. Asegúrate de habilitarlo en los ajustes de la app.");
+      lv_label_set_text(ui_hourlyPlaceholder, TR("La información del clima aún no se ha sincronizado. Conecta el dispositivo a la app Navi Moto para obtener el clima. Asegúrate de habilitarlo en los ajustes de la app.", "The weather hasn't synced yet. Connect the display to the Navi Moto app to get the weather. Make sure it's enabled in the app settings."));
 
       lv_obj_add_event_cb(ui_forecastList, onScroll, LV_EVENT_SCROLL, NULL);
       lv_obj_add_event_cb(ui_weatherScreen, ui_event_weatherScreen, LV_EVENT_ALL, NULL);
@@ -2757,17 +2759,17 @@ void ui_appListScreen_screen_init(void)
       lv_obj_set_style_pad_top(ui_appList, UI_SCALE_PX(50), LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_pad_bottom(ui_appList, UI_SCALE_PX(70), LV_PART_MAIN | LV_STATE_DEFAULT);
 
-      add_appList("Notificaciones", 0, &ui_img_notifications_app_png);
-      add_appList("Clima", 1, &ui_img_weather_app_png);
-      add_appList("Info de la app", 3, &ui_img_app_info_png);
+      add_appList(TR("Notificaciones", "Notifications"), 0, &ui_img_notifications_app_png);
+      add_appList(TR("Clima", "Weather"), 1, &ui_img_weather_app_png);
+      add_appList(TR("Info de la app", "App info"), 3, &ui_img_app_info_png);
 #ifdef USE_SDL
-      add_appList("Archivos", 8, &ui_img_file_manager_png);
+      add_appList(TR("Archivos", "Files"), 8, &ui_img_file_manager_png);
 #endif
-      add_appList("Aplicaciones", 7, &ui_img_game_icon_png);
-      add_appList("Esferas", 5, &ui_img_smartwatch_png);
+      add_appList(TR("Aplicaciones", "Apps"), 7, &ui_img_game_icon_png);
+      add_appList(TR("Esferas", "Watch faces"), 5, &ui_img_smartwatch_png);
       // "Códigos QR" removed from the list: the screen was fed by the official Chronos app,
       // which this project replaced - only the upstream author's hard-coded links were left.
-      add_appList("Ajustes", 2, &ui_img_general_settings_png);
+      add_appList(TR("Ajustes", "Settings"), 2, &ui_img_general_settings_png);
 
       lv_obj_add_event_cb(ui_appList, onScroll, LV_EVENT_SCROLL, NULL);
       lv_obj_add_event_cb(ui_appListScreen, ui_event_appListScreen, LV_EVENT_ALL, NULL);
@@ -2837,13 +2839,13 @@ void ui_notificationScreen_screen_init(void)
       lv_obj_set_width(ui_messageTime, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_messageTime, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_messageTime, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_messageTime, "Sin notificaciones");
+      lv_label_set_text(ui_messageTime, TR("Sin notificaciones", "No notifications"));
 
       ui_messageContent = lv_label_create(ui_messagePanel);
       lv_obj_set_width(ui_messageContent, UI_SCALE_PX(180));
       lv_obj_set_height(ui_messageContent, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_messageContent, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_messageContent, "Conecta el navegador con la app Navi Moto en tu celular para recibir notificaciones");
+      lv_label_set_text(ui_messageContent, TR("Conecta el navegador con la app Navi Moto en tu celular para recibir notificaciones", "Connect the display to the Navi Moto app on your phone to get notifications"));
 
 #if UI_SCREEN_MIN_PX >= 400
       /* Large round panels: the opened notification used the 240 px design's fonts
@@ -2926,7 +2928,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_width(ui_settingsTitle, UI_SCALE_PX(150));
       lv_obj_set_height(ui_settingsTitle, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_settingsTitle, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_settingsTitle, "Ajustes");
+      lv_label_set_text(ui_settingsTitle, TR("Ajustes", "Settings"));
       lv_obj_set_style_text_align(ui_settingsTitle, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_settingsTitle, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_settingsTitle, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -2983,7 +2985,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_brightnessLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_brightnessLabel, UI_SCALE_PX(53));
       lv_obj_set_y(ui_brightnessLabel, UI_SCALE_PX(3));
-      lv_label_set_text(ui_brightnessLabel, "Brillo de pantalla");
+      lv_label_set_text(ui_brightnessLabel, TR("Brillo de pantalla", "Screen brightness"));
 
       ui_scrollingPanel = lv_obj_create(ui_settingsList);
       lv_obj_set_width(ui_scrollingPanel, UI_SCALE_PX(200));
@@ -3024,7 +3026,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_scrollLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_scrollLabel, UI_SCALE_PX(54));
       lv_obj_set_y(ui_scrollLabel, UI_SCALE_PX(3));
-      lv_label_set_text(ui_scrollLabel, "Desplazamiento circular");
+      lv_label_set_text(ui_scrollLabel, TR("Desplazamiento circular", "Circular scrolling"));
 
       ui_timeoutPanel = lv_obj_create(ui_settingsList);
       lv_obj_set_width(ui_timeoutPanel, UI_SCALE_PX(200));
@@ -3046,7 +3048,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_style_pad_bottom(ui_timeoutPanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_timeoutSelect = lv_dropdown_create(ui_timeoutPanel);
-      lv_dropdown_set_options(ui_timeoutSelect, "5 segundos\n10 segundos\n20 segundos\n30 segundos\nSiempre activa");
+      lv_dropdown_set_options(ui_timeoutSelect, TR("5 segundos\n10 segundos\n20 segundos\n30 segundos\nSiempre activa", "5 seconds\n10 seconds\n20 seconds\n30 seconds\nAlways on"));
       lv_obj_set_width(ui_timeoutSelect, UI_SCALE_PX(120));
       lv_obj_set_height(ui_timeoutSelect, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_timeoutSelect, UI_SCALE_PX(20));
@@ -3078,7 +3080,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_timeoutLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_timeoutLabel, UI_SCALE_PX(61));
       lv_obj_set_y(ui_timeoutLabel, 0);
-      lv_label_set_text(ui_timeoutLabel, "Tiempo de espera");
+      lv_label_set_text(ui_timeoutLabel, TR("Tiempo de espera", "Screen timeout"));
 
 #if ESPS3_2_06 || ESPS3_1_75
       ui_extremePowerSavePanel = lv_obj_create(ui_settingsList);
@@ -3120,7 +3122,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_extremePowerSaveLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_extremePowerSaveLabel, UI_SCALE_PX(54));
       lv_obj_set_y(ui_extremePowerSaveLabel, UI_SCALE_PX(3));
-      lv_label_set_text(ui_extremePowerSaveLabel, "Ahorro de energía extremo");
+      lv_label_set_text(ui_extremePowerSaveLabel, TR("Ahorro de energía extremo", "Extreme power saving"));
 #endif
 
       ui_rotatePanel = lv_obj_create(ui_settingsList);
@@ -3143,7 +3145,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_style_pad_bottom(ui_rotatePanel, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_rotateSelect = lv_dropdown_create(ui_rotatePanel);
-      lv_dropdown_set_options(ui_rotateSelect, "Predeterminado\n90\n180\n270");
+      lv_dropdown_set_options(ui_rotateSelect, TR("Predeterminado\n90\n180\n270", "Default\n90\n180\n270"));
       lv_obj_set_width(ui_rotateSelect, UI_SCALE_PX(120));
       lv_obj_set_height(ui_rotateSelect, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_rotateSelect, UI_SCALE_PX(20));
@@ -3175,7 +3177,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_rotateLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_rotateLabel, UI_SCALE_PX(61));
       lv_obj_set_y(ui_rotateLabel, 0);
-      lv_label_set_text(ui_rotateLabel, "Rotación de pantalla");
+      lv_label_set_text(ui_rotateLabel, TR("Rotación de pantalla", "Screen rotation"));
 
       // ui_languagePanel = lv_obj_create(ui_settingsList);
       // lv_obj_set_width(ui_languagePanel, UI_SCALE_PX(200));
@@ -3271,7 +3273,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_navStateLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_navStateLabel, UI_SCALE_PX(54));
       lv_obj_set_y(ui_navStateLabel, UI_SCALE_PX(3));
-      lv_label_set_text(ui_navStateLabel, "Iniciar navegación automática");
+      lv_label_set_text(ui_navStateLabel, TR("Iniciar navegación automática", "Start navigation automatically"));
 
 #endif
 
@@ -3314,7 +3316,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_alertStateLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_alertStateLabel, UI_SCALE_PX(55));
       lv_obj_set_y(ui_alertStateLabel, UI_SCALE_PX(7));
-      lv_label_set_text(ui_alertStateLabel, "Ajustes de alertas\n---------------------\n[ \xEF\x81\xB1  \xEF\x83\xA7  \xEF\x83\xB3  \xEF\x80\xA8 ]");
+      lv_label_set_text(ui_alertStateLabel, TR("Ajustes de alertas\n---------------------\n[ \xEF\x81\xB1  \xEF\x83\xA7  \xEF\x83\xB3  \xEF\x80\xA8 ]", "Alert settings\n---------------------\n[ \xEF\x81\xB1  \xEF\x83\xA7  \xEF\x83\xB3  \xEF\x80\xA8 ]"));
 
       ui_batteryPanel = lv_obj_create(ui_settingsList);
       lv_obj_set_width(ui_batteryPanel, UI_SCALE_PX(200));
@@ -3363,7 +3365,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_height(ui_batteryLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_batteryLabel, UI_SCALE_PX(53));
       lv_obj_set_y(ui_batteryLabel, UI_SCALE_PX(3));
-      lv_label_set_text(ui_batteryLabel, "Batería 50%");
+      lv_label_set_text(ui_batteryLabel, TR("Batería 50%", "Battery 50%"));
 
       /* How long the watch has been running on this charge, filled in by the HAL from a
          reference point saved in NVS the moment the charger is unplugged. */
@@ -3374,7 +3376,7 @@ void ui_settingsScreen_screen_init(void)
       lv_obj_set_y(ui_batteryRuntimeLabel, UI_SCALE_PX(22));
       lv_label_set_long_mode(ui_batteryRuntimeLabel, LV_LABEL_LONG_CLIP);
       lv_obj_set_style_text_font(ui_batteryRuntimeLabel, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-      lv_label_set_text(ui_batteryRuntimeLabel, "Sin datos de carga");
+      lv_label_set_text(ui_batteryRuntimeLabel, TR("Sin datos de carga", "No charge data"));
 
       ui_aboutPanel = lv_obj_create(ui_settingsList);
       lv_obj_set_width(ui_aboutPanel, UI_SCALE_PX(200));
@@ -3458,7 +3460,7 @@ void ui_alertScreen_screen_init(void)
       ui_alertBehaviour = lv_label_create(ui_alertTypesPanel);
       lv_obj_set_width(ui_alertBehaviour, lv_pct(100));
       lv_obj_set_align(ui_alertBehaviour, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_alertBehaviour, "Comportamiento");
+      lv_label_set_text(ui_alertBehaviour, TR("Comportamiento", "Behaviour"));
       lv_obj_set_style_text_align(ui_alertBehaviour, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_alertBehaviour, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_alertBehaviour, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -3471,7 +3473,7 @@ void ui_alertScreen_screen_init(void)
       lv_obj_set_style_pad_bottom(ui_alertBehaviour, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_popupalerts = lv_checkbox_create(ui_alertTypesPanel);
-      lv_checkbox_set_text(ui_popupalerts, "\xEF\x81\xB1  Pop Up Notifications");
+      lv_checkbox_set_text(ui_popupalerts, TR("\xEF\x81\xB1  Avisos emergentes", "\xEF\x81\xB1  Pop Up Notifications"));
       lv_obj_set_align(ui_popupalerts, LV_ALIGN_CENTER);
       lv_obj_remove_flag(ui_popupalerts, LV_OBJ_FLAG_SCROLL_ON_FOCUS); /// Flags
       lv_obj_set_style_text_color(ui_popupalerts, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DISABLED);
@@ -3485,7 +3487,7 @@ void ui_alertScreen_screen_init(void)
       ui_alertTypeLabel = lv_label_create(ui_alertTypesPanel);
       lv_obj_set_width(ui_alertTypeLabel, lv_pct(100));
       lv_obj_set_align(ui_alertTypeLabel, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_alertTypeLabel, "Tipos de alerta");
+      lv_label_set_text(ui_alertTypeLabel, TR("Tipos de alerta", "Alert types"));
       lv_obj_set_style_text_align(ui_alertTypeLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_alertTypeLabel, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_alertTypeLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -3498,7 +3500,7 @@ void ui_alertScreen_screen_init(void)
       lv_obj_set_style_pad_bottom(ui_alertTypeLabel, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_alertScreenOn = lv_checkbox_create(ui_alertTypesPanel);
-      lv_checkbox_set_text(ui_alertScreenOn, "\xEF\x83\xA7  Light Up Screen");
+      lv_checkbox_set_text(ui_alertScreenOn, TR("\xEF\x83\xA7  Encender pantalla", "\xEF\x83\xA7  Light Up Screen"));
       lv_obj_set_align(ui_alertScreenOn, LV_ALIGN_CENTER);
       lv_obj_remove_flag(ui_alertScreenOn, LV_OBJ_FLAG_SCROLL_ON_FOCUS); /// Flags
       lv_obj_set_style_text_color(ui_alertScreenOn, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DISABLED);
@@ -3510,7 +3512,7 @@ void ui_alertScreen_screen_init(void)
       lv_obj_set_style_border_opa(ui_alertScreenOn, 255, LV_PART_INDICATOR | LV_STATE_DISABLED);
 
       ui_soundsAlert = lv_checkbox_create(ui_alertTypesPanel);
-      lv_checkbox_set_text(ui_soundsAlert, "\xEF\x83\xB3  Sounds");
+      lv_checkbox_set_text(ui_soundsAlert, TR("\xEF\x83\xB3  Sonidos", "\xEF\x83\xB3  Sounds"));
       lv_obj_set_align(ui_soundsAlert, LV_ALIGN_CENTER);
       lv_obj_remove_flag(ui_soundsAlert, LV_OBJ_FLAG_SCROLL_ON_FOCUS); /// Flags
       lv_obj_set_style_text_color(ui_soundsAlert, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DISABLED);
@@ -3522,7 +3524,7 @@ void ui_alertScreen_screen_init(void)
       lv_obj_set_style_border_opa(ui_soundsAlert, 255, LV_PART_INDICATOR | LV_STATE_DISABLED);
 
       ui_vibrateAlert = lv_checkbox_create(ui_alertTypesPanel);
-      lv_checkbox_set_text(ui_vibrateAlert, "\xEF\x80\xA8  Vibrate");
+      lv_checkbox_set_text(ui_vibrateAlert, TR("\xEF\x80\xA8  Vibrar", "\xEF\x80\xA8  Vibrate"));
       lv_obj_set_align(ui_vibrateAlert, LV_ALIGN_CENTER);
       lv_obj_remove_flag(ui_vibrateAlert, LV_OBJ_FLAG_SCROLL_ON_FOCUS); /// Flags
       lv_obj_set_style_text_color(ui_vibrateAlert, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DISABLED);
@@ -3860,7 +3862,7 @@ void ui_appInfoScreen_screen_init(void)
       lv_obj_set_width(ui_appInfoTitle, UI_SCALE_PX(150));
       lv_obj_set_height(ui_appInfoTitle, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_appInfoTitle, LV_ALIGN_TOP_MID);
-      lv_label_set_text(ui_appInfoTitle, "Info de la app");
+      lv_label_set_text(ui_appInfoTitle, TR("Info de la app", "App info"));
       lv_obj_set_style_text_align(ui_appInfoTitle, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_appInfoTitle, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_appInfoTitle, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -3935,7 +3937,7 @@ void ui_appInfoScreen_screen_init(void)
       lv_obj_set_height(ui_appConnectionText, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_appConnectionText, UI_SCALE_PX(43));
       lv_obj_set_y(ui_appConnectionText, UI_SCALE_PX(8));
-      lv_label_set_text(ui_appConnectionText, "Estado\nDesconectado");
+      lv_label_set_text(ui_appConnectionText, TR("Estado\nDesconectado", "Status\nDisconnected"));
       // lv_label_set_recolor(ui_appConnectionText, true);
       lv_obj_set_style_text_font(ui_appConnectionText, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -3969,7 +3971,7 @@ void ui_appInfoScreen_screen_init(void)
       lv_obj_set_height(ui_appBatteryText, LV_SIZE_CONTENT); /// 1
       lv_obj_set_x(ui_appBatteryText, UI_SCALE_PX(43));
       lv_obj_set_y(ui_appBatteryText, UI_SCALE_PX(5));
-      lv_label_set_text(ui_appBatteryText, "Batería - 45%");
+      lv_label_set_text(ui_appBatteryText, TR("Batería - 45%", "Battery - 45%"));
       lv_obj_set_style_text_font(ui_appBatteryText, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_appBatteryLevel = lv_bar_create(ui_appBatteryPanel);
@@ -4006,7 +4008,7 @@ void ui_callScreen_screen_init(void)
       lv_obj_set_x(ui_callLabel, 0);
       lv_obj_set_y(ui_callLabel, UI_SCALE_PX(35));
       lv_obj_set_align(ui_callLabel, LV_ALIGN_TOP_MID);
-      lv_label_set_text(ui_callLabel, "Llamada entrante");
+      lv_label_set_text(ui_callLabel, TR("Llamada entrante", "Incoming call"));
       lv_obj_set_style_text_font(ui_callLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_callName = lv_label_create(ui_callScreen);
@@ -4015,7 +4017,7 @@ void ui_callScreen_screen_init(void)
       lv_obj_set_x(ui_callName, 0);
       lv_obj_set_y(ui_callName, UI_SCALE_PX(169));
       lv_obj_set_align(ui_callName, LV_ALIGN_TOP_MID);
-      lv_label_set_text(ui_callName, "Prueba de llamada");
+      lv_label_set_text(ui_callName, TR("Prueba de llamada", "Test call"));
       lv_obj_set_style_text_align(ui_callName, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_callName, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -4048,7 +4050,7 @@ void ui_cameraScreen_screen_init()
       lv_obj_set_x(ui_cameraTitle, 0);
       lv_obj_set_y(ui_cameraTitle, UI_SCALE_PX(16));
       lv_obj_set_align(ui_cameraTitle, LV_ALIGN_TOP_MID);
-      lv_label_set_text(ui_cameraTitle, "Cámara");
+      lv_label_set_text(ui_cameraTitle, TR("Cámara", "Camera"));
       lv_obj_set_style_text_align(ui_cameraTitle, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_text_font(ui_cameraTitle, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_style_border_color(ui_cameraTitle, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -4076,7 +4078,7 @@ void ui_cameraScreen_screen_init()
       lv_obj_set_x(ui_cameraLabel, UI_SCALE_PX(28));
       lv_obj_set_y(ui_cameraLabel, UI_SCALE_PX(-6));
       lv_obj_set_align(ui_cameraLabel, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_cameraLabel, "Sal de la cámara desde la app para cerrar");
+      lv_label_set_text(ui_cameraLabel, TR("Sal de la cámara desde la app para cerrar", "Close the camera from the app"));
       lv_obj_set_style_text_font(ui_cameraLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_cameraButton = lv_button_create(ui_cameraPanel);
@@ -4094,7 +4096,7 @@ void ui_cameraScreen_screen_init()
       lv_obj_set_width(ui_cameraButtonLabel, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_cameraButtonLabel, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_cameraButtonLabel, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_cameraButtonLabel, "Capturar");
+      lv_label_set_text(ui_cameraButtonLabel, TR("Capturar", "Capture"));
 }
 
 void ui_qrScreen_screen_init(void)
@@ -4132,7 +4134,7 @@ void ui_qrScreen_screen_init(void)
       lv_obj_set_width(info, UI_SCALE_PX(180));
       lv_obj_set_height(info, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(info, LV_ALIGN_CENTER);
-      lv_label_set_text(info, "La función QR está deshabilitada. (No se encontró la definición LV_USE_QRCODE)");
+      lv_label_set_text(info, TR("La función QR está deshabilitada. (No se encontró la definición LV_USE_QRCODE)", "QR is disabled (LV_USE_QRCODE is not defined)"));
 
 #endif
 
@@ -4233,7 +4235,7 @@ void ui_connectScreen_screen_init(void)
       lv_obj_set_x(ui_connectText, 0);
       lv_obj_set_y(ui_connectText, UI_SCALE_PX(25));
       lv_obj_set_align(ui_connectText, LV_ALIGN_TOP_MID);
-      lv_label_set_text(ui_connectText, "Abre la app Navi Moto en tu celular y toca «Conectar»");
+      lv_label_set_text(ui_connectText, TR("Abre la app Navi Moto en tu celular y toca «Conectar»", "Open the Navi Moto app on your phone and tap \"Connect\""));
       lv_obj_set_style_text_align(ui_connectText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
       lv_obj_set_align(ui_connectText, LV_ALIGN_CENTER);
       lv_obj_set_y(ui_connectText, 0);
@@ -4244,7 +4246,7 @@ void ui_connectScreen_screen_init(void)
       // project replaced. Hidden instead: there is no store listing for Navi Moto.
       lv_obj_add_flag(ui_connectImage, LV_OBJ_FLAG_HIDDEN);
 #else
-      lv_label_set_text(ui_connectText, "La función QR está deshabilitada. (No se encontró la definición LV_USE_QRCODE)");
+      lv_label_set_text(ui_connectText, TR("La función QR está deshabilitada. (No se encontró la definición LV_USE_QRCODE)", "QR is disabled (LV_USE_QRCODE is not defined)"));
 #endif
 
       lv_obj_add_event_cb(ui_connectScreen, ui_event_connectScreen, LV_EVENT_ALL, NULL);
@@ -4300,7 +4302,7 @@ void ui_apps_init(void)
             lv_obj_set_width(info, UI_SCALE_PX(180));
             lv_obj_set_height(info, LV_SIZE_CONTENT); /// 1
             lv_obj_set_align(info, LV_ALIGN_CENTER);
-            lv_label_set_text(info, "No hay apps ni juegos disponibles actualmente. Verifica si está habilitado en el código");
+            lv_label_set_text(info, TR("No hay apps ni juegos disponibles actualmente. Verifica si está habilitado en el código", "No apps or games available. Check that they are enabled in the code"));
       }
 }
 
@@ -4368,7 +4370,7 @@ void ui_errorWindow_init(void)
       lv_obj_set_width(ui_errorMessage, UI_SCALE_PX(140));
       lv_obj_set_height(ui_errorMessage, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_errorMessage, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_errorMessage, "Mensaje de error");
+      lv_label_set_text(ui_errorMessage, TR("Mensaje de error", "Error message"));
       lv_obj_set_style_text_font(ui_errorMessage, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       ui_errorClose = lv_button_create(ui_errorPanel);
@@ -4383,7 +4385,7 @@ void ui_errorWindow_init(void)
       lv_obj_set_width(ui_errorCloseText, LV_SIZE_CONTENT);  /// 1
       lv_obj_set_height(ui_errorCloseText, LV_SIZE_CONTENT); /// 1
       lv_obj_set_align(ui_errorCloseText, LV_ALIGN_CENTER);
-      lv_label_set_text(ui_errorCloseText, "Cerrar");
+      lv_label_set_text(ui_errorCloseText, TR("Cerrar", "Close"));
       lv_obj_set_style_text_font(ui_errorCloseText, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
 
       lv_obj_add_event_cb(ui_errorClose, ui_event_errorClose, LV_EVENT_ALL, NULL);

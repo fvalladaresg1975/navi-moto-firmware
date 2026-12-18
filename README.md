@@ -2,11 +2,11 @@
 
 **[Página del proyecto](https://fvalladaresg1975.github.io/navi-moto/)** · **[Project page in English](https://fvalladaresg1975.github.io/navi-moto/en/)**
 
-> **In English:** Firmware for Navi Moto, a free, open source **motorcycle navigation display** built on the round **Waveshare ESP32-S3 Touch AMOLED 1.75 / 1.75C** boards (466×466, LVGL, PlatformIO). It draws the route and nearby streets, turn arrows, speed and speed limit, plus watch faces, calls, notifications, music, weather, crash detection and firmware updates over WiFi. It needs the [Navi Moto Android app](https://github.com/fvalladaresg1975/navi-moto), connected over Bluetooth LE. The interface is in Spanish for now.
+> **In English:** Firmware for Navi Moto, a free, open source **motorcycle navigation display** built on the round **Waveshare ESP32-S3 Touch AMOLED 1.75 / 1.75C** boards (466×466, LVGL, PlatformIO). It draws the route and nearby streets, turn arrows, speed and speed limit, plus watch faces, calls, notifications, music, weather, crash detection and firmware updates over WiFi. It needs the [Navi Moto Android app](https://github.com/fvalladaresg1975/navi-moto), connected over Bluetooth LE. The interface is in English or Spanish, following the language chosen in the app (firmware 2.8+); see the [English manual](MANUAL.en.md).
 
 Firmware de **Navi Moto**: una pantalla redonda **Waveshare ESP32-S3 Touch AMOLED 1.75** (466×466) montada en el manillar como **navegador para moto**. Funciona junto a la app Android **[navi-moto](https://github.com/fvalladaresg1975/navi-moto)**, que calcula las rutas y le envía todo por Bluetooth LE.
 
-**¿Cómo se usa?** Mira el [manual de uso](MANUAL.md): primera conexión, modo ruta, modo Google Maps, modo CoMaps y gestos de la placa.
+**¿Cómo se usa?** Mira el [manual de uso](MANUAL.md): primera conexión, modo ruta, modo Google Maps, modo CoMaps y gestos de la placa. *[User manual in English](MANUAL.en.md).*
 
 ## Imágenes
 
@@ -42,7 +42,7 @@ Capturas reales de la pantalla de la placa.
 - **Batería baja** (v2.6): aviso en pantalla al 15 %; al 5 % cuenta regresiva de 30 s para apagar, con botón para seguir encendida; bajo 3,3 V la placa se apaga sí o sí. Navegando solo muestra avisos pequeños hasta llegar a ese voltaje, y una caída en curso siempre tiene prioridad. Se vuelve a encender con el botón PWR.
 - **Pantalla fluida** (v2.5): el envío al panel corre en el otro núcleo mientras LVGL dibuja; cada cuadro se arma completo en PSRAM y se envía de una vez, sincronizado con el pin TE del panel (GPIO13 en ambas placas), así lo que se desliza no se ve quebrado. Las imágenes escaladas y los arcos del panel de control se guardan ya dibujados.
 - **Clima**, calendario, cronómetro, estadísticas del último viaje.
-- Interfaz en español, pantalla de inicio con la moto, reloj RTC y batería (PMU AXP2101).
+- Interfaz en español o inglés (sigue el idioma elegido en la app, comando 0xCE), pantalla de inicio con la moto, reloj RTC y batería (PMU AXP2101).
 
 ## Compilar y grabar
 

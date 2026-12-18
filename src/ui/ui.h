@@ -30,6 +30,7 @@ extern "C"
 
 
     extern const char *ui_info_text;
+    extern const char *ui_info_text_en;
     void pulseCall_Animation(lv_obj_t *TargetObject, int delay);
     void analogSecond_Animation(lv_obj_t *TargetObject, int delay);
     extern lv_anim_t secondsAnimation_0;

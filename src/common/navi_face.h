@@ -19,6 +19,7 @@ extern "C"
 
 #include "lvgl.h"
 #include <stdbool.h>
+#include "navi_lang.h"
 
 #define NAVI_FACE_HOURS 5
 
@@ -57,13 +58,13 @@ extern "C"
     uint32_t navi_face_photo_serial(void);
     int navi_face_photo_pos(void);
 
-    /* Spanish day / month names. */
-    extern const char *NF_WEEKDAYS[7];      /* "Domingo".. */
-    extern const char *NF_WEEKDAYS_ABBR[7]; /* "DOM".. */
-    extern const char *NF_MONTHS[12];       /* "Enero".. */
-    extern const char *NF_MONTHS_ABBR[12];  /* "ENE".. */
-    extern const char *NF_WEEKDAYS_SHORT[7]; /* "Dom".. */
-    extern const char *NF_MONTHS_SHORT[12];  /* "Ene".. */
+    /* Day / month names in the board language (navi_lang.c), Sunday first. */
+    extern const char **NF_WEEKDAYS;       /* "Domingo" / "Sunday".. */
+    extern const char **NF_WEEKDAYS_ABBR;  /* "DOM" / "SUN".. */
+    extern const char **NF_MONTHS;         /* "Enero" / "January".. */
+    extern const char **NF_MONTHS_ABBR;    /* "ENE" / "JAN".. */
+    extern const char **NF_WEEKDAYS_SHORT; /* "Dom" / "Sun".. */
+    extern const char **NF_MONTHS_SHORT;   /* "Ene" / "Jan".. */
 
     /* Fonts (src/fonts_nm and src/fonts_es). */
     LV_FONT_DECLARE(nm_time_110);

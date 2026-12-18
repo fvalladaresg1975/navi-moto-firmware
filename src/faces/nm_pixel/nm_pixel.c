@@ -150,10 +150,10 @@ void update_check_nm_pixel(lv_obj_t *root, int second, int minute, int hour, boo
     {
         char km[16];
         nf_format_km(km, sizeof(km), d.tripMeters);
-        snprintf(buf, sizeof(buf), "Último viaje  %s · %lu min", km, (d.tripSeconds + 30) / 60);
+        snprintf(buf, sizeof(buf), TR("Último viaje  %s · %lu min", "Last trip  %s · %lu min"), km, (d.tripSeconds + 30) / 60);
     }
     else
-        snprintf(buf, sizeof(buf), "Sin viajes registrados");
+        snprintf(buf, sizeof(buf), TR("Sin viajes registrados", "No trips yet"));
     nf_set_text(tripL, buf);
 #endif
 }

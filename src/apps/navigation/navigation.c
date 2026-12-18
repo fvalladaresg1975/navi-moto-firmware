@@ -15,6 +15,7 @@
 #include "../../common/api.h"
 #include "../../ui/ui.h"
 #include "../../../hal/esp32/displays/pins.h"
+#include "../../common/navi_lang.h"
 
 #ifdef ENABLE_APP_NAVIGATION
 
@@ -640,7 +641,7 @@ void ui_navScreen_screen_init()
     lv_obj_align(ui_routeRemainLabel, LV_ALIGN_TOP_MID, 0, RT_SEP_Y + 10);
     lv_obj_set_style_text_font(ui_routeRemainLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_color(ui_routeRemainLabel, lv_color_hex(0x9A9A9A), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_label_set_text(ui_routeRemainLabel, "Distancia restante");
+    lv_label_set_text(ui_routeRemainLabel, TR("Distancia restante", "Distance left"));
     lv_obj_add_flag(ui_routeRemainLabel, LV_OBJ_FLAG_HIDDEN);
 
     ui_routeRemainRow = makeNumberRow(ui_navPanel, &ui_routeRemainNum, &ui_routeRemainUnit, 290);
@@ -767,7 +768,7 @@ void ui_navScreen_screen_init()
     lv_obj_add_event_cb(ui_navExitLayer, onNavExitCancel, LV_EVENT_CLICKED, NULL);
 
     lv_obj_t *exitTitle = lv_label_create(ui_navExitLayer);
-    lv_label_set_text(exitTitle, "¿Terminar la navegación?");
+    lv_label_set_text(exitTitle, TR("¿Terminar la navegación?", "End navigation?"));
     lv_obj_set_style_text_font(exitTitle, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_align(exitTitle, LV_ALIGN_CENTER);
     lv_obj_set_y(exitTitle, UI_SCALE_PX(-44));
@@ -789,12 +790,12 @@ void ui_navScreen_screen_init()
     lv_obj_add_event_cb(exitButton, onNavExitConfirm, LV_EVENT_CLICKED, NULL);
 
     lv_obj_t *exitLabel = lv_label_create(exitButton);
-    lv_label_set_text(exitLabel, LV_SYMBOL_CLOSE "  Salir");
+    lv_label_set_text(exitLabel, TR(LV_SYMBOL_CLOSE "  Salir", LV_SYMBOL_CLOSE "  Exit"));
     lv_obj_set_style_text_font(exitLabel, &lv_font_montserrat_30, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_center(exitLabel);
 
     lv_obj_t *exitHint = lv_label_create(ui_navExitLayer);
-    lv_label_set_text(exitHint, "Toca fuera para cancelar");
+    lv_label_set_text(exitHint, TR("Toca fuera para cancelar", "Tap outside to cancel"));
     lv_obj_set_style_text_font(exitHint, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_color(exitHint, lv_color_hex(0xB4B2A9), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_align(exitHint, LV_ALIGN_CENTER);

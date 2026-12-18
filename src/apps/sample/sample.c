@@ -5,6 +5,7 @@
  */
 
 #include "sample.h"
+#include "../../common/navi_lang.h"
 
 #ifdef ENABLE_APP_SAMPLE
 
@@ -54,7 +55,7 @@ void sample_screen_init(void)
 
     lv_obj_t *label = lv_label_create(sample_screen_main);
     lv_obj_set_align(label, LV_ALIGN_CENTER);
-    lv_label_set_text(label, "¡Hola mundo!\nApp de muestra");
+    lv_label_set_text(label, TR("¡Hola mundo!\nApp de muestra", "Hello world!\nSample app"));
     lv_obj_set_style_text_font(label, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(sample_screen_main, sample_screen_event_cb, LV_EVENT_ALL, NULL);

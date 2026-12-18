@@ -128,22 +128,22 @@ void update_check_nm_clima(lv_obj_t *root, int second, int minute, int hour, boo
     }
 
     if (d.hourRain[0] < 0)
-        snprintf(buf, sizeof(buf), "Sin datos de lluvia");
+        snprintf(buf, sizeof(buf), TR("Sin datos de lluvia", "No rain data"));
     else if (rainFrom < 0)
-        snprintf(buf, sizeof(buf), "Sin lluvia en 5 horas");
+        snprintf(buf, sizeof(buf), TR("Sin lluvia en 5 horas", "No rain in 5 hours"));
     else
-        snprintf(buf, sizeof(buf), "Lluvia desde las %d h", d.hourHour[rainFrom]);
+        snprintf(buf, sizeof(buf), TR("Lluvia desde las %d h", "Rain from %d:00"), d.hourHour[rainFrom]);
     nf_set_text(rainL, buf);
     nf_set_text_color(rainL, lv_color_hex(rainFrom >= 0 ? NF_CYAN : NF_GREY));
 
     if (d.windKmh >= 0)
-        snprintf(buf, sizeof(buf), "Viento %d km/h", d.windKmh);
+        snprintf(buf, sizeof(buf), TR("Viento %d km/h", "Wind %d km/h"), d.windKmh);
     else
-        snprintf(buf, sizeof(buf), "Viento --");
+        snprintf(buf, sizeof(buf), TR("Viento --", "Wind --"));
     nf_set_text(windL, buf);
 
     if (d.sunsetMin >= 0)
-        snprintf(buf, sizeof(buf), "Atardece %02d:%02d", d.sunsetMin / 60, d.sunsetMin % 60);
+        snprintf(buf, sizeof(buf), TR("Atardece %02d:%02d", "Sunset %02d:%02d"), d.sunsetMin / 60, d.sunsetMin % 60);
     else
         snprintf(buf, sizeof(buf), " ");
     nf_set_text(sunL, buf);

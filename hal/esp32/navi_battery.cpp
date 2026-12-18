@@ -25,6 +25,7 @@
 #include "navi_crash.h"
 #include "ui/ui.h"
 #include "common/navi_face.h"
+#include "common/navi_lang.h"
 
 void screen_on(long extra);
 bool on_battery();
@@ -181,20 +182,20 @@ static void startWarning(int percent, bool navigating)
   Serial.printf("[BATT] warning at %d%%\n", percent);
   if (navigating)
   {
-    snprintf(buf, sizeof(buf), "Batería baja: %d %%", percent);
+    snprintf(buf, sizeof(buf), TR("Batería baja: %d %%", "Battery low: %d %%"), percent);
     bannerOpen(buf);
     return;
   }
-  snprintf(buf, sizeof(buf), "Queda %d %% de batería", percent);
-  panelOpen("Batería baja", buf, "Entendido");
+  snprintf(buf, sizeof(buf), TR("Queda %d %% de batería", "%d %% battery left"), percent);
+  panelOpen(TR("Batería baja", "Battery low"), buf, TR("Entendido", "OK"));
   state = BT_WARNING;
 }
 
 static void startCountdown(int percent)
 {
   char buf[48];
-  snprintf(buf, sizeof(buf), "Queda %d %%. La placa se apagará", percent);
-  panelOpen("Batería muy baja", buf, "Seguir encendida");
+  snprintf(buf, sizeof(buf), TR("Queda %d %%. La placa se apagará", "%d %% left. The display will turn off"), percent);
+  panelOpen(TR("Batería muy baja", "Battery very low"), buf, TR("Seguir encendida", "Keep it on"));
   state = BT_COUNTDOWN;
   shownLeft = -1;
   Serial.printf("[BATT] countdown at %d%%\n", percent);
@@ -203,7 +204,7 @@ static void startCountdown(int percent)
 static void startOff(void)
 {
   bannerClose();
-  panelOpen("Batería agotada", "Apagando la placa...", NULL);
+  panelOpen(TR("Batería agotada", "Battery empty"), TR("Apagando la placa...", "Turning the display off..."), NULL);
   state = BT_OFF;
   Serial.println("[BATT] powering off");
 }
@@ -269,7 +270,7 @@ static void poll(unsigned long now)
     {
       char buf[48];
       lowNoted = true;
-      snprintf(buf, sizeof(buf), "Batería muy baja: %d %%", percent);
+      snprintf(buf, sizeof(buf), TR("Batería muy baja: %d %%", "Battery very low: %d %%"), percent);
       bannerOpen(buf);
     }
   }

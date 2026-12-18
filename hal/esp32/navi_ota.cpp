@@ -36,6 +36,7 @@
 #include "navi_ota.h"
 #include "ui/ui.h"
 #include "common/navi_face.h"
+#include "common/navi_lang.h"
 
 extern ChronosESP32 watch;
 extern Preferences prefs;
@@ -400,14 +401,14 @@ static void otaSession(void)
   if (!halExternalPower() && pct >= 0 && pct < OTA_MIN_BATTERY)
   {
     otaReport(OTA_ERR_BATTERY);
-    otaUiOpen("Batería baja", "Carga la placa (al menos 30 %) para actualizar el firmware.", false);
+    otaUiOpen(TR("Batería baja", "Battery low"), TR("Carga la placa (al menos 30 %) para actualizar el firmware.", "Charge the display (at least 30 %) to update the firmware."), false);
     otaUiHold(5000);
     otaUiClose();
     otaBusy = false;
     return;
   }
 
-  otaUiOpen("Actualización", "Abriendo la red WiFi de la placa...", true);
+  otaUiOpen(TR("Actualización", "Update"), TR("Abriendo la red WiFi de la placa...", "Opening the display's WiFi network..."), true);
   otaUiProgress(0);
   otaUiPump();
   WiFi.persistent(false);
@@ -417,7 +418,7 @@ static void otaSession(void)
     Serial.println("[OTA] access point failed");
     otaReport(OTA_ERR_WIFI);
     otaWifiOff();
-    otaUiOpen("Actualización", "No se pudo abrir la red WiFi de la placa.", false);
+    otaUiOpen(TR("Actualización", "Update"), TR("No se pudo abrir la red WiFi de la placa.", "Couldn't open the display's WiFi network."), false);
     otaUiHold(4000);
     otaUiClose();
     otaBusy = false;
@@ -428,7 +429,7 @@ static void otaSession(void)
   Serial.printf("[OTA] AP %s up at %s, heap %u\n", otaSsid, WiFi.softAPIP().toString().c_str(),
                 (unsigned)ESP.getFreeHeap());
   otaReport(OTA_READY);
-  lv_label_set_text(otaText, "Esperando al celular...\nAcepta la conexión WiFi en la app");
+  lv_label_set_text(otaText, TR("Esperando al celular...\nAcepta la conexión WiFi en la app", "Waiting for the phone...\nAccept the WiFi connection in the app"));
 
   WiFiClient client;
   unsigned long t0 = millis();
@@ -441,7 +442,7 @@ static void otaSession(void)
     {
       joinedShown = true;
       Serial.println("[OTA] phone joined the access point");
-      lv_label_set_text(otaText, "Celular conectado a la red de la placa...");
+      lv_label_set_text(otaText, TR("Celular conectado a la red de la placa...", "Phone connected to the display's network..."));
     }
     client = server.available();
     if (client)
@@ -474,7 +475,7 @@ static void otaSession(void)
   if (fail == 0)
   {
     client.setNoDelay(true);
-    lv_label_set_text(otaText, "Recibiendo el firmware...\nNo apagues la placa");
+    lv_label_set_text(otaText, TR("Recibiendo el firmware...\nNo apagues la placa", "Receiving the firmware...\nDon't turn the display off"));
     otaUiPump();
     const esp_partition_t *target = esp_ota_get_next_update_partition(NULL);
     uint8_t r = otaReceive(client);
@@ -487,27 +488,27 @@ static void otaSession(void)
     if (r == OTA_TCP_OK && target)
     {
       prefs.putString(OTA_PREF_TARGET, target->label);
-      lv_label_set_text(otaText, "Firmware recibido.\nReiniciando...");
+      lv_label_set_text(otaText, TR("Firmware recibido.\nReiniciando...", "Firmware received.\nRestarting..."));
       otaUiHold(1500);
       otaWifiOff();
       ESP.restart();
     }
     fail = OTA_ERR_FAILED;
     char wrong[96];
-    snprintf(wrong, sizeof(wrong), "Ese firmware es para la placa %s; esta es una %s.", otaWrongBoard,
+    snprintf(wrong, sizeof(wrong), TR("Ese firmware es para la placa %s; esta es una %s.", "That firmware is for the %s board; this one is a %s."), otaWrongBoard,
              otaBoardName());
-    const char *why = r == OTA_TCP_VERIFY        ? "El archivo llegó dañado o no es un firmware válido."
-                      : r == OTA_TCP_NO_SPACE    ? "El firmware no cabe en la placa."
-                      : r == OTA_TCP_WRITE       ? "Error al escribir en la memoria."
+    const char *why = r == OTA_TCP_VERIFY        ? TR("El archivo llegó dañado o no es un firmware válido.", "The file arrived damaged or isn't a valid firmware.")
+                      : r == OTA_TCP_NO_SPACE    ? TR("El firmware no cabe en la placa.", "The firmware doesn't fit in the display.")
+                      : r == OTA_TCP_WRITE       ? TR("Error al escribir en la memoria.", "Error writing to memory.")
                       : r == OTA_TCP_WRONG_BOARD ? wrong
-                                                 : "Se cortó la transferencia.";
-    otaUiOpen("Actualización", why, false);
+                                                 : TR("Se cortó la transferencia.", "The transfer was cut off.");
+    otaUiOpen(TR("Actualización", "Update"), why, false);
   }
   else
   {
     server.stop();
-    otaUiOpen("Actualización",
-              fail == OTA_CANCELLED ? "Actualización cancelada." : "El celular no se conectó a la red de la placa.",
+    otaUiOpen(TR("Actualización", "Update"),
+              fail == OTA_CANCELLED ? TR("Actualización cancelada.", "Update cancelled.") : TR("El celular no se conectó a la red de la placa.", "The phone didn't join the display's network."),
               false);
   }
   otaReport(fail);
@@ -571,9 +572,9 @@ void otaLoop(void)
       {
         otaReport(otaBootResult);
         if (otaBootResult == OTA_UPDATED)
-          otaUiOpen("Actualización", "Firmware actualizado.", false);
+          otaUiOpen(TR("Actualización", "Update"), TR("Firmware actualizado.", "Firmware updated."), false);
         else
-          otaUiOpen("Actualización", "La actualización falló.\nVolvió la versión anterior.", false);
+          otaUiOpen(TR("Actualización", "Update"), TR("La actualización falló.\nVolvió la versión anterior.", "The update failed.\nThe previous version is back."), false);
         otaMessageUntil = millis() + 5000;
         screen_on(0);
         otaBootResult = 0;

@@ -7,6 +7,7 @@
 
 #include "calendar.h"
 #include "../../../hal/esp32/displays/pins.h" /* UI_SCALE_PX */
+#include "../../common/navi_face.h"       /* NF_MONTHS, navi_lang */
 
 #ifdef ENABLE_APP_CALENDAR
 
@@ -27,7 +28,7 @@ REGISTER_APP("Calendario", &ui_img_calendar_png, calendar_screen_main, calendar_
 /* private to lv_calendar.c: the button-matrix flag it puts on today's cell */
 #define CAL_CTRL_TODAY LV_BUTTONMATRIX_CTRL_CUSTOM_1
 
-static const char *month_names[12] = LV_CALENDAR_DEFAULT_MONTH_NAMES;
+/* Month names: NF_MONTHS, in the board language. */
 
 static lv_obj_t *cal_obj;
 static lv_obj_t *cal_title;
@@ -38,7 +39,7 @@ static void show_month(int year, int month)
     shown_year = year;
     shown_month = month;
     lv_calendar_set_showed_date(cal_obj, year, month);
-    lv_label_set_text_fmt(cal_title, "%s %d", month_names[month - 1], year);
+    lv_label_set_text_fmt(cal_title, "%s %d", NF_MONTHS[month - 1], year);
 }
 
 static void month_btn_cb(lv_event_t *e)
@@ -163,6 +164,7 @@ void calendar_screen_init(void)
     make_month_btn(calendar_screen_main, HDR_BTN_X + UI_SCALE_PX(30), LV_SYMBOL_RIGHT, 1);
 
     cal_obj = lv_calendar_create(calendar_screen_main);
+    lv_calendar_set_day_names(cal_obj, navi_calendar_day_names());
     lv_obj_set_size(cal_obj, CAL_W, CAL_H);
     lv_obj_align(cal_obj, LV_ALIGN_CENTER, 0, CAL_Y);
     lv_obj_set_style_bg_color(cal_obj, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
